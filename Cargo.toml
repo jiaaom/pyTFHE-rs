@@ -1,8 +1,10 @@
 [package]
 name = "snfs"
 version = "0.1.0"
-edition = "2021"
+edition = "2022"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[build-dependencies]
+cc = "1.0"
 
 [dependencies]
+tree-sitter = "0.3"
