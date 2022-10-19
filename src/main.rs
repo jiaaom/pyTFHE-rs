@@ -1,19 +1,31 @@
-use tree_sitter::{Parser, Language};
+use std::fs;
+use tree_sitter::{Parser, Language, Tree, Node};
 
-extern "C" { fn tree_sitter_verilog() -> Language; }
 
-fn main() {
-    println!("Hello, world!");
+fn traverse_tree(tree: Tree) {
+    fn traverse_node(node: Node) {
+        // Iterate through the node's children
+        let mut cursor = node.walk();
+        for child in node.children(&mut cursor) {
+            // Print the child's type
+            println!("{}", child.kind());
+            let text = child.utf8_text().unwrap();
+            // Recurse into the child
+            traverse_node(child);
+        }
+    }
+
+    traverse_node(tree.root_node())
 }
 
-#[test]
-fn test_parser() {
-    let language = unsafe { tree_sitter_verilog() };
-    let mut parser = Parser::new();
-    parser.set_language(language).unwrap();
-
-    let source_code = "module mymodule(); endmodule";
+fn main() {
+    let mut parser = tree_sitter::Parser::new();
+    let source_code: String = fs::read_to_string("add.fir").unwrap();
+    parser
+        .set_language(tree_sitter_firrtl::language())
+        .expect("Error loading firrtl language");
     let tree = parser.parse(source_code, None).unwrap();
+    let root_node = tree.root_node();
 
-    assert_eq!(tree.root_node().to_sexp(), "(source_file (module_declaration (module_header (module_keyword) (module_identifier (simple_identifier))) (module_nonansi_header (list_of_ports))))");
+    traverse_tree(tree);
 }

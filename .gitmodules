@@ -1,3 +1,3 @@
-[submodule "tree-sitter-verilog"]
-	path = tree-sitter-verilog
-	url = https://github.com/tree-sitter/tree-sitter-verilog.git
+[submodule "tree-sitter-firrtl"]
+	path = tree-sitter-firrtl
+	url = git@github.com:Entropy-xcy/tree-sitter-firrtl.git
