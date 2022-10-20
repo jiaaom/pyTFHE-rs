@@ -4,7 +4,7 @@ use crate::firrtl::error::TraversalError;
 use crate::firrtl::ir::{Circuit, Module, Statement, Expression, Type, Port, Direction, ID, PrimOp};
 use num::bigint::{BigInt, Sign};
 use crate::firrtl::ir::Expression::{IntLit, Literal, Op, Ref};
-use crate::firrtl::ir::PrimOp::{Add, And, Bits, Div, Eq, Geq, Gt, Head, Leq, Lt, Mul, Neq, Not, Or, Shl, Shr, Sub, Tail, Xor};
+use crate::firrtl::ir::PrimOp::{*};
 use crate::firrtl::ir::Type::UInt;
 
 pub fn print_node(base_name: &str, node: Node, source: &[u8]) {
@@ -134,9 +134,36 @@ pub fn traverse_expr(node: Node, source_code: &[u8]) -> Result<Expression, Trave
         let mut cursor = node.walk();
         let exp_nodes = node.children(&mut cursor).filter(|n| (n.kind() == "exp") || (n.kind() == "intLit"));
         let exps = exp_nodes.map(|n| traverse_expr(n, source_code)).collect::<Result<Vec<Expression>, TraversalError>>()?;
+        macro_rules! prime_op_bin {
+            ($op:ident) => {
+                Ok(Op($op(Box::new(exps[0].clone()), Box::new(exps[1].clone()))))
+            }
+        }
         match op {
-            "add" => Ok(Op(Add(Box::new(exp_boxed[0]), Box::new(exps[1])))),
-            _ => Err(TraversalError::new(format!("Unexpected op: {}", op), node.start_position().row))
+            // "add" => Ok(Op(Add(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "add" => prime_op_bin!(Add),
+            "mul" => Ok(Op(Mul(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "sub" => Ok(Op(Sub(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "div" => Ok(Op(Div(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "rem" => Ok(Op(Rem(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "lt" => Ok(Op(Lt(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "leq" => Ok(Op(Leq(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "gt" => Ok(Op(Gt(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "geq" => Ok(Op(Geq(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "eq" => Ok(Op(Eq(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "neq" => Ok(Op(Neq(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "pad" => Ok(Op(Pad(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "shl" => Ok(Op(Shl(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "shr" => Ok(Op(Shr(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "and" => Ok(Op(And(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "or" => Ok(Op(Or(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "xor" => Ok(Op(Xor(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "not" => Ok(Op(Not(Box::new(exps[0].clone())))),
+            "neg" => Ok(Op(Neg(Box::new(exps[0].clone())))),
+            "bits" => Ok(Op(Bits(Box::new(exps[0].clone()), Box::new(exps[1].clone()), Box::new(exps[2].clone())))),
+            "head" => Ok(Op(Head(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "tail" => Ok(Op(Tail(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            _ => Err(TraversalError::new(format!("Not implemented op: {}", op), node.start_position().row))
         }
     }
     fn traverse_mux(node: Node, source_code: &[u8]) -> Result<Expression, TraversalError> {

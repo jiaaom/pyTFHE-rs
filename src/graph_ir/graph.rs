@@ -1,22 +1,26 @@
 use petgraph::Directed;
-use petgraph::graph::NodeIndex;
-use crate::firrtl::ir::Type;
+use petgraph::graph::{EdgeIndex, NodeIndex};
+use crate::firrtl::ir::{PrimOp, Type};
 
+#[derive(Debug)]
 pub enum GraphIRNodeType {
     Input(Type),
     Output(Type),
-    Wire,
-    Register,
-    Op,
+    Wire(u64),
+    Register(u64),
+    Op(PrimOp<EdgeIndex>),
 }
 
+#[derive(Debug)]
 pub struct GraphIRNode {
     id: String,
     node_type: GraphIRNodeType,
 }
 
-pub struct GraphIREdge {
-    priority: u64,
-}
+// #[derive(Debug)]
+// pub struct GraphIREdge {
+//     priority: u64,
+// }
 
-pub type GraphIR = petgraph::Graph<GraphIRNode, GraphIREdge, Directed>;
+pub type GraphIR = petgraph::Graph<GraphIRNode, (), Directed>;
+
