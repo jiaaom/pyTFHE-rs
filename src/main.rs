@@ -7,7 +7,7 @@ use snfs::firrtl::traverse::{traverse, traverse_circuit};
 
 fn main() {
     let mut parser = tree_sitter::Parser::new();
-    let source_code: String = fs::read_to_string("add.fir").unwrap();
+    let source_code: String = fs::read_to_string("test_fir/Adder.lo.fir").unwrap();
     parser
         .set_language(tree_sitter_firrtl::language())
         .expect("Error loading firrtl language");

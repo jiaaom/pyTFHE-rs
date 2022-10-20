@@ -6,6 +6,9 @@ pub enum Direction {
 
 #[derive(Debug)]
 pub enum Type {
+    Clock,
+    AsyncReset,
+    Reset,
     UInt(u64),
     SInt(u64)
 }
