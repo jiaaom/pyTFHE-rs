@@ -1,3 +1,5 @@
+use num::bigint::BigInt;
+
 #[derive(Debug)]
 pub enum Direction {
     Input,
@@ -20,9 +22,36 @@ pub enum ID{
 }
 
 #[derive(Debug)]
+pub enum PrimOp<T> {
+    Add(T, T),
+    Sub(T, T),
+    Mul(T, T),
+    Div(T, T),
+    Lt(T, T),
+    Leq(T, T),
+    Gt(T, T),
+    Geq(T, T),
+    Eq(T, T),
+    Neq(T, T),
+    And(T, T),
+    Or(T, T),
+    Xor(T, T),
+    Not(T),
+    Shl(T, T),
+    Shr(T, T),
+    Bits(T, T, T),
+    Head(T, T),
+    Tail(T, T),
+}
+
+#[derive(Debug)]
 pub enum Expression {
     Ref(ID),
-    IntLit{ val: Vec<u8>, width: u64 }
+    Literal(Type, BigInt),
+    IntLit(BigInt),
+    // PrimOp(String, Vec<Expression>),
+    Op(PrimOp<Box<Expression>>),
+    Mux(Box<Expression>, Box<Expression>, Box<Expression>),
 }
 
 #[derive(Debug)]
