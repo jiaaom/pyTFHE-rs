@@ -14,7 +14,7 @@ fn main() {
     let tree = parser.parse(&source_code, None).unwrap();
     let root_node = tree.root_node();
 
-    println!("{}", root_node.to_sexp());
+    // println!("{}", root_node.to_sexp());
     let circuit = traverse(tree, source_code.as_bytes()).unwrap();
     println!("{:#?}", circuit);
 }

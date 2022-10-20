@@ -21,13 +21,14 @@ pub enum ID{
 
 #[derive(Debug)]
 pub enum Expression {
-    ID(ID),
+    Ref(ID),
     IntLit{ val: Vec<u8>, width: u64 }
 }
 
 #[derive(Debug)]
 pub enum Statement {
-    Connect{ sink: ID, source: Expression, info: String }
+    Connect{ sink: ID, source: Expression, info: String },
+    Node{ id: ID, expr: Expression, info: String },
 }
 
 #[derive(Debug)]
