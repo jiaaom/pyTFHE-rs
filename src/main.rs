@@ -19,5 +19,7 @@ fn main() {
     let circuit = traverse(tree, source_code.as_bytes()).unwrap();
     // println!("{:#?}", circuit);
     let g = translate_circuit(circuit);
-    println!("{:?}", g);
+    for m in g {
+        println!("{:#?}", m);
+    }
 }

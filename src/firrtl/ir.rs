@@ -13,6 +13,7 @@ pub enum Type {
     Reset,
     UInt(u64),
     SInt(u64),
+    Unknown
 }
 
 impl Clone for Type {
@@ -23,6 +24,7 @@ impl Clone for Type {
             Type::Reset => Type::Reset,
             Type::UInt(width) => Type::UInt(*width),
             Type::SInt(width) => Type::SInt(*width),
+            Type::Unknown => Type::Unknown,
         }
     }
 }
@@ -31,6 +33,15 @@ impl Clone for Type {
 pub enum ID {
     FieldID(String, String),
     ID(String),
+}
+
+impl ID {
+    pub fn to_string(&self) -> String {
+        match self {
+            ID::FieldID(id, field) => format!("{}.{}", id, field),
+            ID::ID(id) => id.clone(),
+        }
+    }
 }
 
 impl Clone for ID {
@@ -160,6 +171,16 @@ pub struct Port {
 pub enum Module {
     Module { id: String, ports: Vec<Port>, statements: Vec<Statement> },
     ExtModule { id: String, ports: Vec<Port> },
+}
+
+impl Module {
+    pub fn get_ports(&self) -> &Vec<Port> {
+        match self {
+            Module::Module { ports, .. } => ports,
+            Module::ExtModule { ports, .. } => ports,
+        }
+    }
+
 }
 
 #[derive(Debug)]
