@@ -17,7 +17,7 @@ pub enum GraphIRNodeType {
     Wire(Type),
     Constant(Type, BigInt),
     Register(Type),
-    Op(PrimOp<EdgeIndex>),
+    Op(PrimOp<NodeIndex>),
 }
 
 #[derive(Debug)]

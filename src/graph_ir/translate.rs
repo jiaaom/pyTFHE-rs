@@ -4,16 +4,29 @@ use num::BigInt;
 use petgraph::graph::{node_index, NodeIndex};
 use crate::firrtl::ir::{Circuit, Expression, ID, Module, Port, Statement};
 use crate::firrtl::ir::Module::ExtModule;
-use crate::graph_ir::graph::{GraphIR, GraphIRNode, ModuleGraph, Namespace};
+use crate::graph_ir::graph::{GraphIR, GraphIRNode, GraphIRNodeType, ModuleGraph, Namespace};
 use uuid::Uuid;
 use crate::firrtl::ir::Type::{UInt, Unknown};
+use crate::firrtl::op::PrimOp;
 
-pub fn translate_primop(mod_g: &mut ModuleGraph, expression: Expression) -> NodeIndex {
-    let node = GraphIRNode {
-        id: "dummy_prim_op".to_string(),
-        node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(UInt(1), BigInt::from(0)),
+pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> NodeIndex {
+    let node = match op {
+        PrimOp::Add(a, b) => {
+            println!("Add");
+            let a = translate_expr(mod_g, *a);
+            let b = translate_expr(mod_g, *b);
+            let node = GraphIRNode {
+                id: Uuid::new_v4().to_string(),
+                node_type: GraphIRNodeType::Op(PrimOp::Add(a, b)),
+            };
+            let n = mod_g.add_node(node);
+            mod_g.add_edge(a, n);
+            mod_g.add_edge(b, n);
+            n
+        }
+        _ => todo!(),
     };
-    mod_g.add_node(node)
+    node
 }
 
 pub fn translate_id(mod_g: &mut ModuleGraph, id: ID) -> NodeIndex {
@@ -23,6 +36,7 @@ pub fn translate_id(mod_g: &mut ModuleGraph, id: ID) -> NodeIndex {
 }
 
 pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> NodeIndex {
+    // FIXME
     match expression {
         Expression::Ref(id) => {
             let id_str = id.to_string();
@@ -46,11 +60,7 @@ pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> NodeIn
             mod_g.add_node(node)
         }
         Expression::Op(op) => {
-            let node = GraphIRNode {
-                id: "dummy_op".to_string(),
-                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(UInt(1), BigInt::from(0)),
-            };
-            mod_g.add_node(node)
+            translate_op(mod_g, op)
         }
         Expression::Mux(cond, t, f) => {
             let node = GraphIRNode {
@@ -71,6 +81,7 @@ pub fn translate_statement(mod_g: &mut ModuleGraph, statement: Statement) {
             mod_g.add_edge(expr_node, id_node);
         }
         Statement::Node { id, expr, info } => {
+            // FIXME
 
         }
     }
