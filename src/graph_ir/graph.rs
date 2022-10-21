@@ -44,7 +44,7 @@ impl Display for GraphIRNode {
             GraphIRNodeType::Wire(t) => write!(f, "wire {}:{}", &self.id, t),
             GraphIRNodeType::Constant(t, i) => write!(f, "const {}:{}", i, t),
             GraphIRNodeType::Register(t) => write!(f, "reg {}:{}", &self.id, t),
-            GraphIRNodeType::Op(_) => write!(f, "Op"),
+            GraphIRNodeType::Op(op) => write!(f, "{}", op),
         }
     }
 }

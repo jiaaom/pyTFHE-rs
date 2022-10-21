@@ -37,6 +37,7 @@ pub enum PrimOp<T> {
     Bits(T, T, T),
     Head(T, T),
     Tail(T, T),
+    Mux(T, T, T),
 }
 
 impl Clone for PrimOp<Box<Expression>> {
@@ -75,6 +76,7 @@ impl Clone for PrimOp<Box<Expression>> {
             PrimOp::Bits(a, b, c) => PrimOp::Bits(a.clone(), b.clone(), c.clone()),
             PrimOp::Head(a, b) => PrimOp::Head(a.clone(), b.clone()),
             PrimOp::Tail(a, b) => PrimOp::Tail(a.clone(), b.clone()),
+            PrimOp::Mux(a, b, c) => PrimOp::Mux(a.clone(), b.clone(), c.clone()),
         }
     }
 }
@@ -82,6 +84,42 @@ impl Clone for PrimOp<Box<Expression>> {
 impl<T> fmt::Display for PrimOp<T>
 {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> fmt::Result {
-        write!(f, "op")
+        match self {
+            PrimOp::Add(a, b) => write!(f, "add"),
+            PrimOp::Sub(a, b) => write!(f, "sub"),
+            PrimOp::Mul(a, b) => write!(f, "mul"),
+            PrimOp::Div(a, b) => write!(f, "div"),
+            PrimOp::Rem(a, b) => write!(f, "rem"),
+            PrimOp::Lt(a, b) => write!(f, "lt"),
+            PrimOp::Leq(a, b) => write!(f, "leq"),
+            PrimOp::Gt(a, b) => write!(f, "gt"),
+            PrimOp::Geq(a, b) => write!(f, "geq"),
+            PrimOp::Eq(a, b) => write!(f, "eq"),
+            PrimOp::Neq(a, b) => write!(f, "neq"),
+            PrimOp::Pad(a, b) => write!(f, "pad"),
+            PrimOp::AsUInt(a, b) => write!(f, "asUInt"),
+            PrimOp::AsSInt(a, b) => write!(f, "asSInt"),
+            PrimOp::AsClock(a) => write!(f, "asClock"),
+            PrimOp::AsAsyncReset(a) => write!(f, "asAsyncReset"),
+            PrimOp::Shl(a, b) => write!(f, "shl"),
+            PrimOp::Shr(a, b) => write!(f, "shr"),
+            PrimOp::Dshl(a, b) => write!(f, "dshl"),
+            PrimOp::Dshr(a, b) => write!(f, "dshr"),
+            PrimOp::Cvt(a) => write!(f, "cvt"),
+            PrimOp::Neg(a) => write!(f, "neg"),
+            PrimOp::Not(a) => write!(f, "not"),
+            PrimOp::And(a, b) => write!(f, "and"),
+            PrimOp::Or(a, b) => write!(f, "or"),
+            PrimOp::Xor(a, b) => write!(f, "xor"),
+            PrimOp::Andr(a) => write!(f, "andr"),
+            PrimOp::Orr(a) => write!(f, "orr"),
+            PrimOp::Xorr(a) => write!(f, "xorr"),
+            PrimOp::Cat(a, b) => write!(f, "cat"),
+            PrimOp::Bits(a, b, c) => write!(f, "bits"),
+            PrimOp::Head(a, b) => write!(f, "head"),
+            PrimOp::Tail(a, b) => write!(f, "tail"),
+            PrimOp::Mux(a, b, c) => write!(f, "mux"),
+            _ => write!(f, "Unknown OP"),
+        }
     }
 }

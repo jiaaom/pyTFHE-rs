@@ -1,6 +1,6 @@
 use std::io::sink;
 use tree_sitter::{Node, Tree};
-use crate::firrtl::error::TraversalError;
+use crate::error::TraversalError;
 use crate::firrtl::ir::{Circuit, Module, Statement, Expression, Type, Port, Direction, ID};
 use num::bigint::{BigInt, Sign};
 use crate::firrtl::ir::Expression::{IntLit, Literal, Op, Ref};
@@ -163,6 +163,8 @@ pub fn traverse_expr(node: Node, source_code: &[u8]) -> Result<Expression, Trave
             "bits" => Ok(Op(Bits(Box::new(exps[0].clone()), Box::new(exps[1].clone()), Box::new(exps[2].clone())))),
             "head" => Ok(Op(Head(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
             "tail" => Ok(Op(Tail(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "dshl" => Ok(Op(Dshl(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "dshr" => Ok(Op(Dshr(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
             _ => Err(TraversalError::new(format!("Not implemented op: {}", op), node.start_position().row))
         }
     }
@@ -293,6 +295,9 @@ pub fn traverse(tree: Tree, source_code: &[u8]) -> Result<Circuit, TraversalErro
     let root_node = tree.root_node();
     let child_count = root_node.child_count();
     if (child_count == 0) || (child_count > 1) {
+        for child in root_node.children(&mut root_node.walk()) {
+            println!("Child: {}", child.kind());
+        }
         let err_msg = format!("Unexpected number of children: {}", child_count);
         return Err(TraversalError::new(err_msg, root_node.start_position().row));
     }

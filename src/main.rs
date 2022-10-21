@@ -11,7 +11,7 @@ use snfs::graph_ir::translate::translate_circuit;
 
 fn main() {
     let mut parser = tree_sitter::Parser::new();
-    let source_code: String = fs::read_to_string("test_fir/Adder.lo.fir").unwrap();
+    let source_code: String = fs::read_to_string("./test_fir/MNIST.lo.fir").unwrap();
     parser
         .set_language(tree_sitter_firrtl::language())
         .expect("Error loading firrtl language");
@@ -20,10 +20,17 @@ fn main() {
     let circuit = traverse(tree, source_code.as_bytes()).unwrap();
     let g = translate_circuit(circuit);
     for m in g {
-        let mod_name = m.module_name.clone();
-        let dot_str = format!("{}", Dot::with_config(&m.graph, &[Config::EdgeNoLabel]));
-        let dot_file_name = format!("{}.dot", mod_name);
-        let mut f = File::create(dot_file_name).unwrap();
-        f.write_all(dot_str.as_bytes()).expect("TODO: panic message");
+        match m {
+            Err(e) => println!("Error: {}", e),
+            _ => {
+                let m = m.unwrap();
+                let mod_name = m.module_name.clone();
+                let dot_str = format!("{}", Dot::with_config(&m.graph, &[Config::EdgeNoLabel]));
+                println!("{}", dot_str);
+                let dot_file_name = format!("{}.dot", mod_name);
+                let mut f = File::create(dot_file_name).unwrap();
+                f.write_all(dot_str.as_bytes()).expect("TODO: panic message");
+            }
+        }
     }
 }
