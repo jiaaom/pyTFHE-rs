@@ -1,6 +1,9 @@
 use std::any::Any;
 use std::collections::HashSet;
 use std::fs;
+use std::fs::File;
+use std::io::Write;
+use petgraph::dot::{Config, Dot};
 use tree_sitter::{Parser, Language, Tree, Node};
 use snfs::firrtl::traverse::{traverse, traverse_circuit};
 use snfs::graph_ir::translate::translate_circuit;
@@ -13,13 +16,14 @@ fn main() {
         .set_language(tree_sitter_firrtl::language())
         .expect("Error loading firrtl language");
     let tree = parser.parse(&source_code, None).unwrap();
-    let root_node = tree.root_node();
 
-    // println!("{}", root_node.to_sexp());
     let circuit = traverse(tree, source_code.as_bytes()).unwrap();
-    // println!("{:#?}", circuit);
     let g = translate_circuit(circuit);
     for m in g {
-        println!("{:#?}", m);
+        let mod_name = m.module_name.clone();
+        let dot_str = format!("{}", Dot::with_config(&m.graph, &[Config::EdgeNoLabel]));
+        let dot_file_name = format!("{}.dot", mod_name);
+        let mut f = File::create(dot_file_name).unwrap();
+        f.write_all(dot_str.as_bytes()).expect("TODO: panic message");
     }
 }

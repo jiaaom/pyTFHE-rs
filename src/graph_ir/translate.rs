@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::iter::Map;
 use num::BigInt;
 use petgraph::graph::{node_index, NodeIndex};
-use crate::firrtl::ir::{Circuit, Expression, Module, Port, Statement};
+use crate::firrtl::ir::{Circuit, Expression, ID, Module, Port, Statement};
 use crate::firrtl::ir::Module::ExtModule;
 use crate::graph_ir::graph::{GraphIR, GraphIRNode, ModuleGraph, Namespace};
 use uuid::Uuid;
@@ -14,6 +14,12 @@ pub fn translate_primop(mod_g: &mut ModuleGraph, expression: Expression) -> Node
         node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(UInt(1), BigInt::from(0)),
     };
     mod_g.add_node(node)
+}
+
+pub fn translate_id(mod_g: &mut ModuleGraph, id: ID) -> NodeIndex {
+    let id_str = id.to_string();
+    let node_index = mod_g.namespace.get(&*id_str).unwrap();
+    *node_index
 }
 
 pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> NodeIndex {
@@ -59,7 +65,10 @@ pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> NodeIn
 pub fn translate_statement(mod_g: &mut ModuleGraph, statement: Statement) {
     match statement {
         Statement::Connect { sink, source, info } => {
-            let sink_str = sink.to_string();
+            let id_node = translate_id(mod_g, sink);
+            let expr_node = translate_expr(mod_g, source);
+            println!("Adding edge from {:?} to {:?}", id_node, expr_node);
+            mod_g.add_edge(expr_node, id_node);
         }
         Statement::Node { id, expr, info } => {
 
@@ -81,7 +90,7 @@ pub fn translate_module(module: Module) -> ModuleGraph {
         }
     }
 
-    let mut mod_g = ModuleGraph::new();
+    let mut mod_g = ModuleGraph::new(module.get_id().to_string());
     // add_ports
     translate_ports(&mut mod_g, module.get_ports());
 

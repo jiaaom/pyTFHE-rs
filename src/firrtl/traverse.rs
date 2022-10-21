@@ -1,11 +1,11 @@
 use std::io::sink;
 use tree_sitter::{Node, Tree};
 use crate::firrtl::error::TraversalError;
-use crate::firrtl::ir::{Circuit, Module, Statement, Expression, Type, Port, Direction, ID, PrimOp};
+use crate::firrtl::ir::{Circuit, Module, Statement, Expression, Type, Port, Direction, ID};
 use num::bigint::{BigInt, Sign};
 use crate::firrtl::ir::Expression::{IntLit, Literal, Op, Ref};
-use crate::firrtl::ir::PrimOp::{*};
 use crate::firrtl::ir::Type::UInt;
+use crate::firrtl::op::PrimOp::*;
 
 pub fn print_node(base_name: &str, node: Node, source: &[u8]) {
     println!("{} :{}({})", base_name, node.kind(), node.utf8_text(source).unwrap());

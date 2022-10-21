@@ -1,10 +1,12 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
+use std::fmt::Display;
 use std::hash::{Hash, Hasher};
 use num::BigInt;
 use petgraph::Directed;
 use petgraph::graph::{DiGraph, EdgeIndex, NodeIndex};
-use crate::firrtl::ir::{PrimOp, Type};
+use crate::firrtl::ir::{Type};
+use crate::firrtl::op::PrimOp;
 use petgraph::graphmap::{DiGraphMap, NodeTrait};
 use petgraph::Graph;
 
@@ -24,25 +26,50 @@ pub struct GraphIRNode {
     pub node_type: GraphIRNodeType,
 }
 
-impl Hash for GraphIRNode {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        todo!()
+#[derive(Debug)]
+pub struct GraphIREdge {
+}
+
+impl Display for GraphIREdge {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "")
+    }
+}
+
+impl Display for GraphIRNode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self.node_type {
+            GraphIRNodeType::Input(t) => write!(f, "in {}:{}", &self.id, t),
+            GraphIRNodeType::Output(t) => write!(f, "out {}:{}", &self.id, t),
+            GraphIRNodeType::Wire(t) => write!(f, "wire {}:{}", &self.id, t),
+            GraphIRNodeType::Constant(t, i) => write!(f, "const {}:{}", i, t),
+            GraphIRNodeType::Register(t) => write!(f, "reg {}:{}", &self.id, t),
+            GraphIRNodeType::Op(_) => write!(f, "Op"),
+        }
     }
 }
 
 
-pub type GraphIR = DiGraph<GraphIRNode, ()>;
+// impl Hash for GraphIRNode {
+//     fn hash<H: Hasher>(&self, state: &mut H) {
+//         todo!()
+//     }
+// }
+
+pub type GraphIR = DiGraph<GraphIRNode, GraphIREdge>;
 pub type Namespace = HashMap<String, NodeIndex>;
 
 #[derive(Debug)]
 pub struct ModuleGraph {
+    pub module_name: String,
     pub graph: GraphIR,
     pub namespace: Namespace,
 }
 
 impl ModuleGraph {
-    pub fn new() -> Self {
+    pub fn new(mod_name: String) -> Self {
         ModuleGraph {
+            module_name: mod_name,
             graph: GraphIR::new(),
             namespace: Namespace::new(),
         }
@@ -53,5 +80,9 @@ impl ModuleGraph {
         let node_index = self.graph.add_node(node);
         self.namespace.insert(name, node_index);
         node_index
+    }
+
+    pub fn add_edge(&mut self, src: NodeIndex, dst: NodeIndex) {
+        self.graph.add_edge(src, dst, GraphIREdge {});
     }
 }
