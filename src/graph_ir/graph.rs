@@ -20,14 +20,45 @@ pub enum GraphIRNodeType {
     Op(PrimOp<NodeIndex>),
 }
 
+impl Clone for GraphIRNodeType {
+    fn clone(&self) -> Self {
+        match self {
+            GraphIRNodeType::Input(t) => GraphIRNodeType::Input(t.clone()),
+            GraphIRNodeType::Output(t) => GraphIRNodeType::Output(t.clone()),
+            GraphIRNodeType::Wire(t) => GraphIRNodeType::Wire(t.clone()),
+            GraphIRNodeType::Constant(t, v) => GraphIRNodeType::Constant(t.clone(), v.clone()),
+            GraphIRNodeType::Register(t) => GraphIRNodeType::Register(t.clone()),
+            GraphIRNodeType::Op(op) => GraphIRNodeType::Op(op.clone()),
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct GraphIRNode {
     pub id: String,
     pub node_type: GraphIRNodeType,
+    pub tpe: Type,
+}
+
+impl Clone for GraphIRNode {
+    fn clone(&self) -> Self {
+        GraphIRNode {
+            id: self.id.clone(),
+            node_type: self.node_type.clone(),
+            tpe: self.tpe.clone(),
+        }
+    }
 }
 
 #[derive(Debug)]
 pub struct GraphIREdge {
+}
+
+impl Clone for GraphIREdge {
+    fn clone(&self) -> Self {
+        GraphIREdge {
+        }
+    }
 }
 
 impl Display for GraphIREdge {
@@ -84,5 +115,16 @@ impl ModuleGraph {
 
     pub fn add_edge(&mut self, src: NodeIndex, dst: NodeIndex) {
         self.graph.add_edge(src, dst, GraphIREdge {});
+    }
+
+    pub fn update_type(&mut self, id: &NodeIndex, new_type: Type) {
+        match &mut self.graph[*id].node_type {
+            GraphIRNodeType::Input(t) => *t = new_type,
+            GraphIRNodeType::Output(t) => *t = new_type,
+            GraphIRNodeType::Wire(t) => *t = new_type,
+            GraphIRNodeType::Constant(t, _) => *t = new_type,
+            GraphIRNodeType::Register(t) => *t = new_type,
+            GraphIRNodeType::Op(_) => panic!("Cannot update type of Op"),
+        }
     }
 }

@@ -20,6 +20,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Add(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -32,6 +33,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Tail(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -44,6 +46,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Head(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -56,6 +59,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Sub(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -68,6 +72,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Mul(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -81,6 +86,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Bits(a, b, c)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -94,6 +100,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Dshl(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -106,6 +113,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Dshr(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -118,6 +126,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::And(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -130,6 +139,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Or(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -142,6 +152,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Xor(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -153,6 +164,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Not(a)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -164,6 +176,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Lt(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -176,6 +189,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Leq(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -188,6 +202,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Eq(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -200,6 +215,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Neq(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -212,6 +228,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Geq(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -224,6 +241,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(PrimOp::Gt(a, b)),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(a, n);
@@ -239,6 +257,7 @@ pub fn translate_new_id(mod_g: &mut ModuleGraph, id: ID) -> Result<NodeIndex, Tr
     let node = GraphIRNode {
         id: id_str.clone(),
         node_type: GraphIRNodeType::Wire(Unknown),
+        tpe: Unknown,
     };
     let n = mod_g.add_node(node);
 
@@ -258,7 +277,8 @@ pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result
             let uuid_str = Uuid::new_v4().to_string();
             let node = GraphIRNode {
                 id: uuid_str,
-                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(t, i),
+                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(t.clone(), i),
+                tpe: t,
             };
             Ok(mod_g.add_node(node))
         }
@@ -273,7 +293,8 @@ pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result
             let uuid_str = Uuid::new_v4().to_string();
             let node = GraphIRNode {
                 id: uuid_str,
-                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(tpe, i),
+                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(tpe.clone(), i),
+                tpe,
             };
             Ok(mod_g.add_node(node))
         }
@@ -288,6 +309,7 @@ pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result
             let node = GraphIRNode {
                 id: Uuid::new_v4().to_string(),
                 node_type: GraphIRNodeType::Op(mux_op),
+                tpe: Unknown,
             };
             let n = mod_g.add_node(node);
             mod_g.add_edge(cond, n);
@@ -304,13 +326,11 @@ pub fn translate_statement(mod_g: &mut ModuleGraph, statement: Statement) -> Res
         Statement::Connect { sink, source, info } => {
             let id_node = translate_expr(mod_g, Ref(sink))?;
             let expr_node = translate_expr(mod_g, source)?;
-            println!("Adding edge from {:?} to {:?}", id_node, expr_node);
             mod_g.add_edge(expr_node, id_node);
         }
         Statement::Node { id, expr, info } => {
             let id_node = translate_new_id(mod_g, id)?;
             let expr_node = translate_expr(mod_g, expr)?;
-            println!("Adding edge from {:?} to {:?}", id_node, expr_node);
             mod_g.add_edge(expr_node, id_node);
         }
     }
@@ -326,6 +346,7 @@ pub fn translate_module(module: Module) -> Result<ModuleGraph, TranslateError> {
                     crate::firrtl::ir::Direction::Input => crate::graph_ir::graph::GraphIRNodeType::Input(port.tpe.clone()),
                     crate::firrtl::ir::Direction::Output => crate::graph_ir::graph::GraphIRNodeType::Output(port.tpe.clone()),
                 },
+                tpe: port.tpe.clone(),
             };
             mod_g.add_node(port_node);
         }

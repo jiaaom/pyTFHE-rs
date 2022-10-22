@@ -1,5 +1,6 @@
 use std::fmt;
 use std::fmt::{Display, Formatter};
+use petgraph::adj::NodeIndex;
 use crate::firrtl::ir::Expression;
 
 #[derive(Debug)]
@@ -40,7 +41,7 @@ pub enum PrimOp<T> {
     Mux(T, T, T),
 }
 
-impl Clone for PrimOp<Box<Expression>> {
+impl <T: Clone>Clone for PrimOp<T> {
     fn clone(&self) -> Self {
         match self {
             PrimOp::Add(a, b) => PrimOp::Add(a.clone(), b.clone()),
