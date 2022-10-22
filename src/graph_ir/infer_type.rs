@@ -66,7 +66,7 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
     }
 
     pub fn infer_op_type(mod_g: &mut ModuleGraph, op_node: NodeIndex) -> Result<Type, ProcessError> {
-        let node_data = mod_g.node_weight(op_node).unwrap();
+        let node_data = mod_g.graph[op_node].clone();
         let op= match &node_data.node_type {
             GraphIRNodeType::Op(op) => op,
             _ => return Err(ProcessError::new(
@@ -75,7 +75,7 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
         };
 
         let prim_type = op.map(|n| {
-            infer_width_from(&mut mod_g, *n).unwrap()
+            infer_width_from(mod_g, *n).unwrap()
         });
 
         todo!()

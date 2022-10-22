@@ -128,7 +128,7 @@ impl<T> fmt::Display for PrimOp<T>
 }
 
 impl<T> PrimOp<T> {
-    pub fn map<N>(&self, func: impl Fn(&T) -> N) -> PrimOp<N> {
+    pub fn map<N>(&self, mut func: impl FnMut(&T) -> N) -> PrimOp<N> {
         match self {
             PrimOp::Add(a, b) => PrimOp::Add(func(a.clone()), func(b.clone())),
             PrimOp::Sub(a, b) => PrimOp::Sub(func(a.clone()), func(b.clone())),
