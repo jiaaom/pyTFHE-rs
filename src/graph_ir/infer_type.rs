@@ -77,6 +77,8 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
         let prim_type = op.map(|n| {
             infer_width_from(mod_g, *n).unwrap()
         });
+        let out_tpe = prim_type.out_type();
+        println!("Inferred type of {:?} to be {:?}", op, out_tpe);
 
         todo!()
     }

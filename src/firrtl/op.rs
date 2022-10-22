@@ -170,7 +170,7 @@ impl<T> PrimOp<T> {
 }
 
 impl PrimOp<Type> {
-    pub fn get_type(&self) -> Type {
+    pub fn out_type(&self) -> Type {
         todo!()
     }
 }
