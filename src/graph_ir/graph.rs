@@ -117,7 +117,11 @@ impl ModuleGraph {
         self.graph.add_edge(src, dst, GraphIREdge {});
     }
 
-    pub fn update_type(&mut self, id: &NodeIndex, new_type: Type) {
-        self.graph[*id].tpe = new_type;
+    pub fn update_type(&mut self, id: NodeIndex, new_type: Type) {
+        self.graph[id].tpe = new_type;
+    }
+
+    pub fn node_weight(&self, id: NodeIndex) -> Option<&GraphIRNode> {
+        self.graph.node_weight(id)
     }
 }

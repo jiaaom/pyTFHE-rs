@@ -44,3 +44,27 @@ impl Display for TranslateError {
         write!(f, "{}", self.message)
     }
 }
+
+#[derive(Debug)]
+pub struct ProcessError {
+    message: String,
+    signal: String
+}
+
+impl ProcessError {
+    pub fn new(message: String, signal: String) -> Self {
+        Self { message, signal }
+    }
+
+    pub fn fmt(&self) -> String {
+        format!("{}: {}", self.message, self.signal)
+    }
+}
+
+
+impl Display for ProcessError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.message, self.signal)
+    }
+}
+

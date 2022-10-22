@@ -8,7 +8,7 @@ pub enum Direction {
     Output,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum Type {
     Clock,
     AsyncReset,

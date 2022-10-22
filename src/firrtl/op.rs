@@ -1,7 +1,9 @@
 use std::fmt;
 use std::fmt::{Display, Formatter};
-use petgraph::adj::NodeIndex;
-use crate::firrtl::ir::Expression;
+use petgraph::graph::NodeIndex;
+use tree_sitter::Node;
+use crate::error::ProcessError;
+use crate::firrtl::ir::{Expression, Type};
 
 #[derive(Debug)]
 pub enum PrimOp<T> {
@@ -122,5 +124,53 @@ impl<T> fmt::Display for PrimOp<T>
             PrimOp::Mux(a, b, c) => write!(f, "mux"),
             _ => write!(f, "Unknown OP"),
         }
+    }
+}
+
+impl<T> PrimOp<T> {
+    pub fn map<N>(&self, func: impl Fn(&T) -> N) -> PrimOp<N> {
+        match self {
+            PrimOp::Add(a, b) => PrimOp::Add(func(a.clone()), func(b.clone())),
+            PrimOp::Sub(a, b) => PrimOp::Sub(func(a.clone()), func(b.clone())),
+            PrimOp::Mul(a, b) => PrimOp::Mul(func(a.clone()), func(b.clone())),
+            PrimOp::Div(a, b) => PrimOp::Div(func(a.clone()), func(b.clone())),
+            PrimOp::Rem(a, b) => PrimOp::Rem(func(a.clone()), func(b.clone())),
+            PrimOp::Lt(a, b) => PrimOp::Lt(func(a.clone()), func(b.clone())),
+            PrimOp::Leq(a, b) => PrimOp::Leq(func(a.clone()), func(b.clone())),
+            PrimOp::Gt(a, b) => PrimOp::Gt(func(a.clone()), func(b.clone())),
+            PrimOp::Geq(a, b) => PrimOp::Geq(func(a.clone()), func(b.clone())),
+            PrimOp::Eq(a, b) => PrimOp::Eq(func(a.clone()), func(b.clone())),
+            PrimOp::Neq(a, b) => PrimOp::Neq(func(a.clone()), func(b.clone())),
+            PrimOp::Pad(a, b) => PrimOp::Pad(func(a.clone()), func(b.clone())),
+            PrimOp::AsUInt(a, b) => PrimOp::AsUInt(func(a.clone()), func(b.clone())),
+            PrimOp::AsSInt(a, b) => PrimOp::AsSInt(func(a.clone()), func(b.clone())),
+            PrimOp::AsClock(a) => PrimOp::AsClock(func(a.clone())),
+            PrimOp::AsAsyncReset(a) => PrimOp::AsAsyncReset(func(a.clone())),
+            PrimOp::Shl(a, b) => PrimOp::Shl(func(a.clone()), func(b.clone())),
+            PrimOp::Shr(a, b) => PrimOp::Shr(func(a.clone()), func(b.clone())),
+            PrimOp::Dshl(a, b) => PrimOp::Dshl(func(a.clone()), func(b.clone())),
+            PrimOp::Dshr(a, b) => PrimOp::Dshr(func(a.clone()), func(b.clone())),
+            PrimOp::Cvt(a) => PrimOp::Cvt(func(a.clone())),
+            PrimOp::Neg(a) => PrimOp::Neg(func(a.clone())),
+            PrimOp::Not(a) => PrimOp::Not(func(a.clone())),
+            PrimOp::And(a, b) => PrimOp::And(func(a.clone()), func(b.clone())),
+            PrimOp::Or(a, b) => PrimOp::Or(func(a.clone()), func(b.clone())),
+            PrimOp::Xor(a, b) => PrimOp::Xor(func(a.clone()), func(b.clone())),
+            PrimOp::Andr(a) => PrimOp::Andr(func(a.clone())),
+            PrimOp::Orr(a) => PrimOp::Orr(func(a.clone())),
+            PrimOp::Xorr(a) => PrimOp::Xorr(func(a.clone())),
+            PrimOp::Cat(a, b) => PrimOp::Cat(func(a.clone()), func(b.clone())),
+            PrimOp::Bits(a, b, c) => PrimOp::Bits(func(a.clone()), func(b.clone()), func(c.clone())),
+            PrimOp::Head(a, b) => PrimOp::Head(func(a.clone()), func(b.clone())),
+            PrimOp::Tail(a, b) => PrimOp::Tail(func(a.clone()), func(b.clone())),
+            PrimOp::Mux(a, b, c) => PrimOp::Mux(func(a.clone()), func(b.clone()), func(c.clone())),
+            _ => panic!("Unknown PrimOp"),
+        }
+    }
+}
+
+impl PrimOp<Type> {
+    pub fn get_type(&self) -> Type {
+        todo!()
     }
 }

@@ -7,7 +7,7 @@ use petgraph::dot::{Config, Dot};
 use tree_sitter::{Parser, Language, Tree, Node};
 use snfs::firrtl::traverse::{traverse, traverse_circuit};
 use snfs::graph_ir::check::weakly_connected_components;
-use snfs::graph_ir::passes::infer_width;
+use snfs::graph_ir::infer_type::infer_type;
 use snfs::graph_ir::translate::translate_circuit;
 
 
@@ -33,7 +33,7 @@ fn main() {
                 let mut f = File::create(dot_file_name).unwrap();
                 f.write_all(dot_str.as_bytes()).expect("TODO: panic message");
 
-                infer_width(&mut m);
+                infer_type(&mut m).unwrap();
             }
         }
     }
