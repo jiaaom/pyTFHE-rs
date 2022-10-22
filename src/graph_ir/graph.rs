@@ -12,22 +12,22 @@ use petgraph::Graph;
 
 #[derive(Debug)]
 pub enum GraphIRNodeType {
-    Input(Type),
-    Output(Type),
-    Wire(Type),
-    Constant(Type, BigInt),
-    Register(Type),
+    Input,
+    Output,
+    Wire,
+    Constant(BigInt),
+    Register,
     Op(PrimOp<NodeIndex>),
 }
 
 impl Clone for GraphIRNodeType {
     fn clone(&self) -> Self {
         match self {
-            GraphIRNodeType::Input(t) => GraphIRNodeType::Input(t.clone()),
-            GraphIRNodeType::Output(t) => GraphIRNodeType::Output(t.clone()),
-            GraphIRNodeType::Wire(t) => GraphIRNodeType::Wire(t.clone()),
-            GraphIRNodeType::Constant(t, v) => GraphIRNodeType::Constant(t.clone(), v.clone()),
-            GraphIRNodeType::Register(t) => GraphIRNodeType::Register(t.clone()),
+            GraphIRNodeType::Input => GraphIRNodeType::Input,
+            GraphIRNodeType::Output => GraphIRNodeType::Output,
+            GraphIRNodeType::Wire => GraphIRNodeType::Wire,
+            GraphIRNodeType::Constant(i) => GraphIRNodeType::Constant(i.clone()),
+            GraphIRNodeType::Register => GraphIRNodeType::Register,
             GraphIRNodeType::Op(op) => GraphIRNodeType::Op(op.clone()),
         }
     }
@@ -70,11 +70,11 @@ impl Display for GraphIREdge {
 impl Display for GraphIRNode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self.node_type {
-            GraphIRNodeType::Input(t) => write!(f, "in {}:{}", &self.id, t),
-            GraphIRNodeType::Output(t) => write!(f, "out {}:{}", &self.id, t),
-            GraphIRNodeType::Wire(t) => write!(f, "wire {}:{}", &self.id, t),
-            GraphIRNodeType::Constant(t, i) => write!(f, "const {}:{}", i, t),
-            GraphIRNodeType::Register(t) => write!(f, "reg {}:{}", &self.id, t),
+            GraphIRNodeType::Input => write!(f, "input {}", self.id),
+            GraphIRNodeType::Output => write!(f, "output {}", self.id),
+            GraphIRNodeType::Wire => write!(f, "wire {}", self.id),
+            GraphIRNodeType::Constant(i) => write!(f, "constant {}", i),
+            GraphIRNodeType::Register => write!(f, "reg {}", self.id),
             GraphIRNodeType::Op(op) => write!(f, "{}", op),
         }
     }
@@ -118,13 +118,6 @@ impl ModuleGraph {
     }
 
     pub fn update_type(&mut self, id: &NodeIndex, new_type: Type) {
-        match &mut self.graph[*id].node_type {
-            GraphIRNodeType::Input(t) => *t = new_type,
-            GraphIRNodeType::Output(t) => *t = new_type,
-            GraphIRNodeType::Wire(t) => *t = new_type,
-            GraphIRNodeType::Constant(t, _) => *t = new_type,
-            GraphIRNodeType::Register(t) => *t = new_type,
-            GraphIRNodeType::Op(_) => panic!("Cannot update type of Op"),
-        }
+        self.graph[*id].tpe = new_type;
     }
 }

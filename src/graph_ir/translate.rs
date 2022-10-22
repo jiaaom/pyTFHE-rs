@@ -256,7 +256,7 @@ pub fn translate_new_id(mod_g: &mut ModuleGraph, id: ID) -> Result<NodeIndex, Tr
     let id_str = id.to_string();
     let node = GraphIRNode {
         id: id_str.clone(),
-        node_type: GraphIRNodeType::Wire(Unknown),
+        node_type: GraphIRNodeType::Wire,
         tpe: Unknown,
     };
     let n = mod_g.add_node(node);
@@ -277,7 +277,7 @@ pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result
             let uuid_str = Uuid::new_v4().to_string();
             let node = GraphIRNode {
                 id: uuid_str,
-                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(t.clone(), i),
+                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(i),
                 tpe: t,
             };
             Ok(mod_g.add_node(node))
@@ -293,7 +293,7 @@ pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result
             let uuid_str = Uuid::new_v4().to_string();
             let node = GraphIRNode {
                 id: uuid_str,
-                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(tpe.clone(), i),
+                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(i),
                 tpe,
             };
             Ok(mod_g.add_node(node))
@@ -343,8 +343,8 @@ pub fn translate_module(module: Module) -> Result<ModuleGraph, TranslateError> {
             let port_node = GraphIRNode {
                 id: port.id.clone(),
                 node_type: match port.dir {
-                    crate::firrtl::ir::Direction::Input => crate::graph_ir::graph::GraphIRNodeType::Input(port.tpe.clone()),
-                    crate::firrtl::ir::Direction::Output => crate::graph_ir::graph::GraphIRNodeType::Output(port.tpe.clone()),
+                    crate::firrtl::ir::Direction::Input => crate::graph_ir::graph::GraphIRNodeType::Input,
+                    crate::firrtl::ir::Direction::Output => crate::graph_ir::graph::GraphIRNodeType::Output,
                 },
                 tpe: port.tpe.clone(),
             };
