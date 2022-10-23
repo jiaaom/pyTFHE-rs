@@ -9,6 +9,7 @@ use snfs::firrtl::traverse::{traverse, traverse_circuit};
 use snfs::graph_ir::check::weakly_connected_components;
 use snfs::graph_ir::infer_type::infer_type;
 use snfs::graph_ir::translate::translate_circuit;
+use snfs::map::wire_map::wire_map;
 
 
 fn main() {
@@ -28,6 +29,7 @@ fn main() {
                 let mut m = m.unwrap();
                 let mod_name = m.module_name.clone();
                 infer_type(&mut m).unwrap();
+                wire_map(&mut m);
 
                 let dot_str = format!("{}", Dot::with_config(&m.graph, &[Config::EdgeNoLabel]));
                 let dot_file_name = format!("{}.dot", mod_name);

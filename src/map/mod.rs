@@ -1,1 +1,1 @@
-pub mod bits_map;
+pub mod wire_map;

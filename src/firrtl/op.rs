@@ -285,7 +285,6 @@ impl PrimOp<Type> {
             PrimOp::Mux(_, _, _) => panic!("Mux condition must be a UInt(1)"),
 
 
-
             _ => panic!("Unknown PrimOp {}", self),
         }
     }

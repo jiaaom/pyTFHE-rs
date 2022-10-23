@@ -18,6 +18,8 @@ pub enum GraphIRNodeType {
     Constant(BigInt),
     Register,
     Op(PrimOp<NodeIndex>),
+    Scatter(Vec<NodeIndex>),
+    Gather(Vec<NodeIndex>),
 }
 
 impl Clone for GraphIRNodeType {
@@ -29,6 +31,8 @@ impl Clone for GraphIRNodeType {
             GraphIRNodeType::Constant(i) => GraphIRNodeType::Constant(i.clone()),
             GraphIRNodeType::Register => GraphIRNodeType::Register,
             GraphIRNodeType::Op(op) => GraphIRNodeType::Op(op.clone()),
+            GraphIRNodeType::Scatter => GraphIRNodeType::Scatter,
+            GraphIRNodeType::Gather => GraphIRNodeType::Gather,
         }
     }
 }
