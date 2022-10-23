@@ -4,51 +4,53 @@ use crate::firrtl::op::PrimOp;
 use crate::graph_ir::graph::{GraphIRNode, GraphIRNodeType, ModuleGraph};
 
 pub fn wire_map(mod_g: &mut ModuleGraph) {
-    fn get_bundle_wires(mod_g: &ModuleGraph) -> Vec<NodeIndex> {
-        mod_g.graph.node_indices().filter_map(|n| {
-            let node = mod_g.graph.node_weight(n).unwrap().clone();
-            match node.clone().node_type {
-                GraphIRNodeType::Wire => {
-                    match node.tpe {
-                        UInt(i) => if i > 1 { Some(n) } else { None },
-                        SInt(num) => if num > 1 { Some(n) } else { None },
-                        _ => None,
-                    }
-                },
-                _ => None,
-            }
-        }).collect()
-    }
-
-    fn wire_map_to_bits(mod_g: &mut ModuleGraph, node_idx: NodeIndex) {
+    // iterate through nodes
+    for node_idx in mod_g.graph.node_indices() {
         let node = mod_g.node_weight(node_idx).unwrap().clone();
-        let num_bits = match node.tpe {
-            UInt(i) => i,
-            SInt(i) => i,
-            _ => panic!("Wire should be a bundle"),
-        };
+        match node.node_type {
+            GraphIRNodeType::Output => continue,
+            GraphIRNodeType::Constant(_) => continue,
+            _ => ()
+        }
 
-        let predecessors: Vec<NodeIndex> = mod_g.graph.neighbors_directed(node_idx, petgraph::Incoming).collect();
-        assert_eq!(predecessors.len(), 1);
-        let predecessor = predecessors[0];
+        let node_width = node.tpe.get_width();
 
-        let base_name = node.clone().id;
-        let new_nodes: Vec<NodeIndex> = (0..num_bits).map(|i| {
-            let new_node = GraphIRNode {
-                id: format!("{}.{}", base_name, i),
+        let successors = mod_g.graph.neighbors_directed(node_idx, petgraph::Outgoing).collect::<Vec<NodeIndex>>();
+        let bits_nodes = (0..node_width).map(|bit| {
+            let node_ir = GraphIRNode{
                 node_type: GraphIRNodeType::Wire,
                 tpe: UInt(1),
+                id: node.id.clone(),
             };
-            let n = mod_g.add_node(new_node);
-            mod_g.add_edge(n, n);
-            n
-        }).collect();
-    }
+            mod_g.add_node(node_ir)
+        }).collect::<Vec<NodeIndex>>();
 
-    let bundle_wires = get_bundle_wires(mod_g);
-    println!("bundle_wires: {}", bundle_wires.len());
+        let scatter_node_weight = GraphIRNode{
+            node_type: GraphIRNodeType::Scatter(bits_nodes.clone()),
+            tpe: node.tpe.clone(),
+            id: node.id.clone(),
+        };
+        let scatter_node = mod_g.add_node(scatter_node_weight);
 
-    for wire in bundle_wires {
-        wire_map_to_bits(mod_g, wire);
+        let gather_node_weight = GraphIRNode{
+            node_type: GraphIRNodeType::Gather(bits_nodes.clone()),
+            tpe: node.tpe.clone(),
+            id: node.id.clone(),
+        };
+        let gather_node = mod_g.add_node(gather_node_weight);
+
+        // iterate through bits
+        for bit_node in bits_nodes {
+            mod_g.add_edge(scatter_node, bit_node);
+            mod_g.add_edge(bit_node, gather_node);
+        }
+
+        mod_g.add_edge(node_idx, scatter_node);
+
+        for succ in successors {
+            let edge_idx = mod_g.graph.find_edge(node_idx, succ).unwrap();
+            mod_g.graph.remove_edge(edge_idx);
+            mod_g.add_edge(gather_node, succ);
+        }
     }
 }

@@ -31,8 +31,8 @@ impl Clone for GraphIRNodeType {
             GraphIRNodeType::Constant(i) => GraphIRNodeType::Constant(i.clone()),
             GraphIRNodeType::Register => GraphIRNodeType::Register,
             GraphIRNodeType::Op(op) => GraphIRNodeType::Op(op.clone()),
-            GraphIRNodeType::Scatter => GraphIRNodeType::Scatter,
-            GraphIRNodeType::Gather => GraphIRNodeType::Gather,
+            GraphIRNodeType::Scatter(bits) => GraphIRNodeType::Scatter(bits.clone()),
+            GraphIRNodeType::Gather(bits) => GraphIRNodeType::Gather(bits.clone()),
         }
     }
 }
@@ -87,6 +87,8 @@ impl Display for GraphIRNode {
             GraphIRNodeType::Constant(i) => write!(f, "constant {}", i),
             GraphIRNodeType::Register => write!(f, "reg {}", self.id),
             GraphIRNodeType::Op(op) => write!(f, "{}", op),
+            GraphIRNodeType::Scatter(bits) => write!(f, "scatter {}", bits.len()),
+            GraphIRNodeType::Gather(bits) => write!(f, "gather {}", bits.len()),
         }
     }
 }
