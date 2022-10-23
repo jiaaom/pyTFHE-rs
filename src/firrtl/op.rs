@@ -4,6 +4,7 @@ use petgraph::graph::NodeIndex;
 use tree_sitter::Node;
 use crate::error::ProcessError;
 use crate::firrtl::ir::{Expression, Type};
+use crate::firrtl::ir::Type::{Const, SInt, UInt};
 
 #[derive(Debug)]
 pub enum PrimOp<T> {
@@ -171,6 +172,121 @@ impl<T> PrimOp<T> {
 
 impl PrimOp<Type> {
     pub fn out_type(&self) -> Type {
-        todo!()
+        match self {
+            // Add
+            PrimOp::Add(UInt(e1), UInt(e2)) => UInt(e1.max(e2) + 1),
+            PrimOp::Add(SInt(e1), SInt(e2)) => SInt(e1.max(e2) + 1),
+            PrimOp::Add(UInt(e1), SInt(e2)) => SInt(e1.max(e2) + 1),
+            PrimOp::Add(SInt(e1), UInt(e2)) => SInt(e1.max(e2) + 1),
+
+            // Sub
+            PrimOp::Sub(UInt(e1), UInt(e2)) => UInt(e1.max(e2) + 1),
+            PrimOp::Sub(SInt(e1), SInt(e2)) => SInt(e1.max(e2) + 1),
+            PrimOp::Sub(UInt(e1), SInt(e2)) => SInt(e1.max(e2) + 1),
+            PrimOp::Sub(SInt(e1), UInt(e2)) => SInt(e1.max(e2) + 1),
+
+            // Mul
+            PrimOp::Mul(UInt(e1), UInt(e2)) => UInt(e1 + e2),
+            PrimOp::Mul(SInt(e1), SInt(e2)) => SInt(e1 + e2),
+            PrimOp::Mul(UInt(e1), SInt(e2)) => SInt(e1 + e2),
+            PrimOp::Mul(SInt(e1), UInt(e2)) => SInt(e1 + e2),
+
+            // Div
+            PrimOp::Div(UInt(e1), UInt(e2)) => UInt(*e1),
+            PrimOp::Div(SInt(e1), SInt(e2)) => SInt(e1 + 1),
+            PrimOp::Div(UInt(e1), SInt(e2)) => SInt(e1 + 1),
+            PrimOp::Div(SInt(e1), UInt(e2)) => SInt(*e1) ,
+
+            // Mod
+            // FIXME
+            // Rem
+            // FIXME
+
+            // Lt
+            PrimOp::Lt(_, _) => UInt(1),
+            PrimOp::Leq(_, _) => UInt(1),
+            PrimOp::Gt(_, _) => UInt(1),
+            PrimOp::Geq(_, _) => UInt(1),
+            PrimOp::Eq(_, _) => UInt(1),
+            PrimOp::Neq(_, _) => UInt(1),
+
+            // Pad
+            PrimOp::Pad(UInt(e1), Const(n)) => UInt(*e1.max(n)),
+            PrimOp::Pad(SInt(e1), Const(n)) => SInt(*e1.max(n)),
+            PrimOp::Pad(UInt(e1), _) => panic!("Pad width must be a constant"),
+
+            // asUInt
+            // FIXME
+            // asSInt
+            // FIXME
+            // asClock
+            // FIXME
+
+            // shl
+            PrimOp::Shl(UInt(e1), Const(n)) => UInt(e1 + n),
+            PrimOp::Shl(SInt(e1), Const(n)) => SInt(e1 + n),
+
+            // shr
+            PrimOp::Shr(UInt(e1), Const(n)) => {
+                assert_eq!(e1 >= n, true);
+                UInt(e1 - n)
+            },
+            PrimOp::Shr(SInt(e1), Const(n)) => {
+                assert_eq!(e1 >= n, true);
+                SInt(e1 - n)
+            },
+
+
+            // dshl
+            PrimOp::Dshl(UInt(e1), UInt(e2)) => UInt(e1 + 2_u64.pow(*e2 as u32)),
+            PrimOp::Dshl(SInt(e1), UInt(e2)) => SInt(e1 + 2_u64.pow(*e2 as u32)),
+            PrimOp::Dshl(_, _) => panic!("Invalid dshl op: {}", self),
+
+            // dshr
+            PrimOp::Dshr(UInt(e1), UInt(e2)) => UInt(*e1),
+            PrimOp::Dshr(SInt(e1), UInt(e2)) => SInt(*e1),
+            PrimOp::Dshr(_, _) => panic!("Invalid dshr op: {}", self),
+
+            // and or xor
+            PrimOp::And(UInt(e1), UInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::And(SInt(e1), SInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::And(UInt(e1), SInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::And(SInt(e1), UInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::Or(UInt(e1), UInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::Or(SInt(e1), SInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::Or(UInt(e1), SInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::Or(SInt(e1), UInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::Xor(UInt(e1), UInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::Xor(SInt(e1), SInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::Xor(UInt(e1), SInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::Xor(SInt(e1), UInt(e2)) => UInt(*e1.max(e2)),
+
+            // not
+            PrimOp::Not(UInt(e1)) => UInt(*e1),
+            PrimOp::Not(SInt(e1)) => UInt(*e1),
+
+
+
+            // Bits
+            PrimOp::Bits(UInt(e1), Const(n), Const(m)) => UInt(*n - *m + 1),
+            PrimOp::Bits(SInt(e1), Const(n), Const(m)) => UInt(*n - *m + 1),
+
+            // Head
+            PrimOp::Head(UInt(e1), Const(n)) => UInt(*n),
+            PrimOp::Head(SInt(e1), Const(n)) => UInt(*n),
+
+            // Tail
+            PrimOp::Tail(UInt(e1), Const(n)) => UInt(*e1 - *n),
+            PrimOp::Tail(SInt(e1), Const(n)) => UInt(*e1 - *n),
+
+            // Mux
+            PrimOp::Mux(UInt(1), UInt(e1), UInt(e2)) => UInt(*e1.max(e2)),
+            PrimOp::Mux(UInt(1), SInt(e1), SInt(e2)) => SInt(*e1.max(e2)),
+            PrimOp::Mux(_, _, _) => panic!("Mux condition must be a UInt(1)"),
+
+
+
+            _ => panic!("Unknown PrimOp {}", self),
+        }
     }
 }

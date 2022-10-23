@@ -15,6 +15,7 @@ pub enum Type {
     Reset,
     UInt(u64),
     SInt(u64),
+    Const(u64),
     Unknown
 }
 
@@ -26,6 +27,7 @@ impl Display for Type {
             Type::Reset => write!(f, "Reset"),
             Type::UInt(i) => write!(f, "UInt<{}>", i),
             Type::SInt(i) => write!(f, "SInt<{}>", i),
+            Type::Const(i) => write!(f, "Const<{}>", i),
             Type::Unknown => write!(f, "Unknown"),
         }
     }
@@ -39,6 +41,7 @@ impl Clone for Type {
             Type::Reset => Type::Reset,
             Type::UInt(width) => Type::UInt(*width),
             Type::SInt(width) => Type::SInt(*width),
+            Type::Const(width) => Type::Const(width.clone()),
             Type::Unknown => Type::Unknown,
         }
     }
@@ -67,9 +70,6 @@ impl Clone for ID {
         }
     }
 }
-
-
-
 
 #[derive(Debug)]
 pub enum Expression {

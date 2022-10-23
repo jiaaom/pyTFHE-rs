@@ -19,7 +19,6 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
             let node = mod_g.graph.node_weight(n).unwrap().clone();
             match node.clone().tpe {
                 Unknown => {
-                    println!("Found unknown node: {:?}", node);
                     Some(n)
                 },
                 _ => None,
@@ -78,13 +77,14 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
             infer_width_from(mod_g, *n).unwrap()
         });
         let out_tpe = prim_type.out_type();
-        println!("Inferred type of {:?} to be {:?}", op, out_tpe);
+        // println!("Inferred type of {:?} to be {:?}", op, out_tpe);
+        mod_g.update_type(op_node, out_tpe.clone());
 
-        todo!()
+        Ok(out_tpe)
     }
 
     let unknown_nodes = get_unknown_nodes(mod_g);
-    println!("unknown nodes: {}", unknown_nodes.len());
+    let to_infer_num = unknown_nodes.len();
     // infer one node
     for node_idx in unknown_nodes.clone() {
         let node = mod_g.graph.node_weight(node_idx).unwrap().clone();
@@ -93,7 +93,8 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
 
     // after all nodes are inferred, check if there are any unknown nodes left
     let unknown_nodes = get_unknown_nodes(mod_g);
-    println!("unknown nodes: {}", unknown_nodes.len());
+    assert_eq!(unknown_nodes.len(), 0);
+    println!("Inferred {} nodes", to_infer_num);
 
     Ok(())
 }

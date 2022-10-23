@@ -1,7 +1,7 @@
 use std::collections::hash_map::Entry;
 use std::collections::HashMap;
 use std::iter::Map;
-use num::{BigInt, Signed};
+use num::{BigInt, Signed, ToPrimitive};
 use petgraph::graph::{node_index, NodeIndex};
 use crate::firrtl::ir::{Circuit, Expression, ID, Module, Port, Statement};
 use crate::firrtl::ir::Module::ExtModule;
@@ -283,13 +283,7 @@ pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result
             Ok(mod_g.add_node(node))
         }
         Expression::IntLit(i) => {
-            let tpe = if i < BigInt::from(0) {
-                let width = (i.abs().bits() + 1) as u64;
-                SInt(width)
-            } else {
-                let width = (i.bits()) as u64;
-                UInt(width)
-            };
+            let tpe = Const(i.to_u64().unwrap());
             let uuid_str = Uuid::new_v4().to_string();
             let node = GraphIRNode {
                 id: uuid_str,

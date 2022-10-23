@@ -51,13 +51,11 @@ impl Clone for GraphIRNode {
 }
 
 #[derive(Debug)]
-pub struct GraphIREdge {
-}
+pub struct GraphIREdge {}
 
 impl Clone for GraphIREdge {
     fn clone(&self) -> Self {
-        GraphIREdge {
-        }
+        GraphIREdge {}
     }
 }
 
@@ -69,6 +67,15 @@ impl Display for GraphIREdge {
 
 impl Display for GraphIRNode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self.tpe {
+            Type::Clock => write!(f, "Clock\n"),
+            Type::AsyncReset => write!(f, "AsyncReset\n"),
+            Type::Reset => write!(f, "Reset\n"),
+            Type::UInt(i) => write!(f, "UInt<{}>\n", i),
+            Type::SInt(i) => write!(f, "SInt<{}>\n", i),
+            Type::Const(i) => write!(f, "Const<{}>\n", i),
+            Type::Unknown => write!(f, "Unknown\n"),
+        }.expect("Internal Error: Failed to write to file");
         match &self.node_type {
             GraphIRNodeType::Input => write!(f, "input {}", self.id),
             GraphIRNodeType::Output => write!(f, "output {}", self.id),
@@ -79,13 +86,6 @@ impl Display for GraphIRNode {
         }
     }
 }
-
-
-// impl Hash for GraphIRNode {
-//     fn hash<H: Hasher>(&self, state: &mut H) {
-//         todo!()
-//     }
-// }
 
 pub type GraphIR = DiGraph<GraphIRNode, GraphIREdge>;
 pub type Namespace = HashMap<String, NodeIndex>;

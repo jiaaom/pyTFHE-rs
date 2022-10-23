@@ -26,14 +26,13 @@ fn main() {
             Err(e) => println!("Error: {}", e),
             _ => {
                 let mut m = m.unwrap();
-                println!("Module: {:?}", &m.graph);
                 let mod_name = m.module_name.clone();
+                infer_type(&mut m).unwrap();
+
                 let dot_str = format!("{}", Dot::with_config(&m.graph, &[Config::EdgeNoLabel]));
                 let dot_file_name = format!("{}.dot", mod_name);
                 let mut f = File::create(dot_file_name).unwrap();
                 f.write_all(dot_str.as_bytes()).expect("TODO: panic message");
-
-                infer_type(&mut m).unwrap();
             }
         }
     }
