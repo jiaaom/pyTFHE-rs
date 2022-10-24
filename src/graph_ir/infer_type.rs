@@ -8,13 +8,13 @@ use crate::error::{ProcessError, TranslateError, TraversalError};
 use crate::firrtl::ir::Type;
 use crate::firrtl::ir::Type::Unknown;
 use crate::firrtl::op::PrimOp;
-use crate::graph_ir::graph::{GraphIRNode, GraphIRNodeType, ModuleGraph};
+use crate::graph_ir::graph::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 
 
 
 pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
     // iterate through nodes
-    fn get_unknown_nodes(mod_g: &ModuleGraph) ->Vec<NodeIndex> {
+    fn get_unknown_nodes(mod_g: &ModuleGraph) ->Vec<NodeIx> {
         mod_g.graph.node_indices().filter_map(|n| {
             let node = mod_g.graph.node_weight(n).unwrap().clone();
             match node.clone().tpe {
@@ -26,7 +26,7 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
         }).collect()
     }
 
-    fn infer_width_from(mod_g: &mut ModuleGraph, node_idx: NodeIndex) -> Result<Type, ProcessError> {
+    fn infer_width_from(mod_g: &mut ModuleGraph, node_idx: NodeIx) -> Result<Type, ProcessError> {
         let node = mod_g.node_weight(node_idx).unwrap().clone();
 
         // recursion stopping condition
@@ -35,7 +35,7 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
             _ => return Ok(node.tpe)
         }
 
-        let pred_nodes: Vec<NodeIndex> = mod_g.graph.neighbors_directed(node_idx, petgraph::Incoming).collect();
+        let pred_nodes: Vec<NodeIx> = mod_g.graph.neighbors_directed(node_idx, petgraph::Incoming).collect();
 
         match node.node_type {
             GraphIRNodeType::Input => {
@@ -64,7 +64,7 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
         }
     }
 
-    pub fn infer_op_type(mod_g: &mut ModuleGraph, op_node: NodeIndex) -> Result<Type, ProcessError> {
+    pub fn infer_op_type(mod_g: &mut ModuleGraph, op_node: NodeIx) -> Result<Type, ProcessError> {
         let node_data = mod_g.graph[op_node].clone();
         let op= match &node_data.node_type {
             GraphIRNodeType::Op(op) => op,

@@ -10,11 +10,3 @@ impl NodeIndexExt for NodeIndex {
         todo!()
     }
 }
-
-impl ops::Add<NodeIndex> for NodeIndex {
-    type Output = NodeIndex;
-
-    fn add(self, rhs: NodeIndex) -> Self::Output {
-        todo!()
-    }
-}

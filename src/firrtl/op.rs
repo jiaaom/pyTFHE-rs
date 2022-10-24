@@ -5,6 +5,7 @@ use tree_sitter::Node;
 use crate::error::ProcessError;
 use crate::firrtl::ir::{Expression, Type};
 use crate::firrtl::ir::Type::{Const, SInt, UInt};
+use crate::graph_ir::graph::NodeIx;
 
 #[derive(Debug)]
 pub enum PrimOp<T> {
@@ -289,8 +290,8 @@ impl PrimOp<Type> {
         }
     }
 }
-impl PrimOp<NodeIndex> {
-    pub fn update_reference(&mut self, orig: NodeIndex, new: NodeIndex) {
+impl PrimOp<NodeIx> {
+    pub fn update_reference(&mut self, orig: NodeIx, new: NodeIx) {
         *self = match self {
             PrimOp::Add(a, b) => PrimOp::Add(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
             PrimOp::Sub(a, b) => PrimOp::Sub(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),

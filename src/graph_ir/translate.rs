@@ -5,14 +5,14 @@ use num::{BigInt, Signed, ToPrimitive};
 use petgraph::graph::{node_index, NodeIndex};
 use crate::firrtl::ir::{Circuit, Expression, ID, Module, Port, Statement};
 use crate::firrtl::ir::Module::ExtModule;
-use crate::graph_ir::graph::{GraphIR, GraphIRNode, GraphIRNodeType, ModuleGraph, Namespace};
+use crate::graph_ir::graph::{GraphIR, GraphIRNode, GraphIRNodeType, ModuleGraph, Namespace, NodeIx};
 use uuid::Uuid;
 use crate::error::TranslateError;
 use crate::firrtl::ir::Expression::Ref;
 use crate::firrtl::op::PrimOp;
 use crate::firrtl::ir::Type::{*};
 
-pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Result<NodeIndex, TranslateError> {
+pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Result<NodeIx, TranslateError> {
     match op {
         PrimOp::Add(a, b) => {
             let a = translate_expr(mod_g, *a)?;
@@ -252,7 +252,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
     }
 }
 
-pub fn translate_new_id(mod_g: &mut ModuleGraph, id: ID) -> Result<NodeIndex, TranslateError> {
+pub fn translate_new_id(mod_g: &mut ModuleGraph, id: ID) -> Result<NodeIx, TranslateError> {
     let id_str = id.to_string();
     let node = GraphIRNode {
         id: id_str.clone(),
@@ -264,7 +264,7 @@ pub fn translate_new_id(mod_g: &mut ModuleGraph, id: ID) -> Result<NodeIndex, Tr
     Ok(n)
 }
 
-pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result<NodeIndex, TranslateError> {
+pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result<NodeIx, TranslateError> {
     match expression {
         Expression::Ref(id) => {
             let id_str = id.to_string();

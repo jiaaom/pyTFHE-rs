@@ -1,25 +1,25 @@
 use petgraph::graph::{Node, NodeIndex};
 use crate::firrtl::ir::Type::{SInt, UInt};
 use crate::firrtl::op::PrimOp;
-use crate::graph_ir::graph::{GraphIRNode, GraphIRNodeType, ModuleGraph};
+use crate::graph_ir::graph::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 
 
 pub fn remove_wires(mod_g: &mut ModuleGraph) {
-    let to_rm_indices: Vec<NodeIndex> = mod_g.graph.node_indices().filter_map(|n| {
+    let to_rm_indices: Vec<NodeIx> = mod_g.graph.node_indices().filter_map(|n| {
         let node = mod_g.graph.node_weight(n).unwrap().clone();
         match node.node_type {
             GraphIRNodeType::Wire => Some(n),
             _ => None,
         }
     }).collect();
-    let to_rm_nodes: Vec<NodeIndex> = to_rm_indices.into_iter().filter_map(|n| {
+    let to_rm_nodes: Vec<NodeIx> = to_rm_indices.into_iter().filter_map(|n| {
         let node = mod_g.graph.node_weight(n).unwrap().clone();
         match node.clone().node_type {
             GraphIRNodeType::Wire => {
-                let pred_nodes: Vec<NodeIndex> = mod_g.graph.neighbors_directed(n, petgraph::Incoming).collect();
+                let pred_nodes: Vec<NodeIx> = mod_g.graph.neighbors_directed(n, petgraph::Incoming).collect();
                 assert_eq!(pred_nodes.len(), 1, "Wire {} should have exactly one predecessor, but have: {}", node.id, pred_nodes.len());
                 let pred_node = pred_nodes[0];
-                let succ_nodes: Vec<NodeIndex> = mod_g.graph.neighbors_directed(n, petgraph::Outgoing).collect();
+                let succ_nodes: Vec<NodeIx> = mod_g.graph.neighbors_directed(n, petgraph::Outgoing).collect();
                 mod_g.update_successors_reference(n, n, pred_node);
                 succ_nodes.iter().for_each(|succ_node| {
                     mod_g.add_edge(pred_node, *succ_node);
@@ -29,20 +29,20 @@ pub fn remove_wires(mod_g: &mut ModuleGraph) {
             _ => None
         }
     }).collect();
-    println!("{:?}", mod_g.graph.node_weight(NodeIndex::new(8)).unwrap());
+    println!("{:?}", mod_g.graph.node_weight(NodeIx::new(8)).unwrap());
     println!("{:?}", to_rm_nodes);
 
     for node in to_rm_nodes {
         mod_g.graph.remove_node(node);
     }
 
-    println!("{:?}", mod_g.graph.node_weight(NodeIndex::new(8)).unwrap());
+    println!("{:?}", mod_g.graph.node_weight(NodeIx::new(8)).unwrap());
     ()
 }
 
 pub fn connection_map(mod_g: &mut ModuleGraph) {
     // iterate through nodes
-    let node_indices: Vec<NodeIndex> = mod_g.graph.node_indices().collect();
+    let node_indices: Vec<NodeIx> = mod_g.graph.node_indices().collect();
     for node_idx in node_indices.into_iter() {
         let node = mod_g.node_weight(node_idx).unwrap().clone();
         match node.node_type {
@@ -53,7 +53,7 @@ pub fn connection_map(mod_g: &mut ModuleGraph) {
 
         let node_width = node.tpe.get_width();
 
-        let successors = mod_g.graph.neighbors_directed(node_idx, petgraph::Outgoing).collect::<Vec<NodeIndex>>();
+        let successors = mod_g.graph.neighbors_directed(node_idx, petgraph::Outgoing).collect::<Vec<NodeIx>>();
         let bits_nodes = (0..node_width).map(|bit| {
             let node_ir = GraphIRNode{
                 node_type: GraphIRNodeType::Wire,
@@ -61,7 +61,7 @@ pub fn connection_map(mod_g: &mut ModuleGraph) {
                 id: node.id.clone() + "_" + &bit.to_string(),
             };
             mod_g.add_node(node_ir)
-        }).collect::<Vec<NodeIndex>>();
+        }).collect::<Vec<NodeIx>>();
 
         let scatter_node_weight = GraphIRNode{
             node_type: GraphIRNodeType::Scatter(bits_nodes.clone()),

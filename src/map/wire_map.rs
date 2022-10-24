@@ -2,9 +2,9 @@ use num::ToPrimitive;
 use petgraph::graph::NodeIndex;
 use crate::error::MapError;
 use crate::firrtl::op::PrimOp::{*};
-use crate::graph_ir::graph::{GraphIRNodeType, ModuleGraph};
+use crate::graph_ir::graph::{GraphIRNodeType, ModuleGraph, NodeIx};
 
-pub fn get_gather_bits(mod_g: &ModuleGraph, gather_node: NodeIndex) -> Result<Vec<NodeIndex>, MapError> {
+pub fn get_gather_bits(mod_g: &ModuleGraph, gather_node: NodeIx) -> Result<Vec<NodeIx>, MapError> {
     let gather_node = mod_g.node_weight(gather_node).unwrap();
     match gather_node.node_type {
         GraphIRNodeType::Gather(ref bits) => Ok(bits.clone()),
@@ -12,7 +12,7 @@ pub fn get_gather_bits(mod_g: &ModuleGraph, gather_node: NodeIndex) -> Result<Ve
     }
 }
 
-pub fn get_scatter_bits(mod_g: &ModuleGraph, scatter_node: NodeIndex) -> Result<Vec<NodeIndex>, MapError> {
+pub fn get_scatter_bits(mod_g: &ModuleGraph, scatter_node: NodeIx) -> Result<Vec<NodeIx>, MapError> {
     let scatter_node = mod_g.node_weight(scatter_node).unwrap();
     match scatter_node.node_type {
         GraphIRNodeType::Scatter(ref bits) => Ok(bits.clone()),
@@ -29,7 +29,7 @@ pub fn get_scatter_bits(mod_g: &ModuleGraph, scatter_node: NodeIndex) -> Result<
  *     - Pad
  */
 pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
-    fn tail_map(mod_g: &mut ModuleGraph, node_idx: NodeIndex) -> Result<(), MapError> {
+    fn tail_map(mod_g: &mut ModuleGraph, node_idx: NodeIx) -> Result<(), MapError> {
         let node = mod_g.node_weight(node_idx).unwrap().clone();
         let (in_node, tail_param) = match node.node_type {
             GraphIRNodeType::Op(Tail(in_hw_node, tail_param)) => (in_hw_node, tail_param),
@@ -38,7 +38,7 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
         let tail_param_weight = mod_g.node_weight(tail_param).unwrap().clone();
         println!("{:?}", tail_param_weight);
         println!("{:?}", node);
-        let predecessors = mod_g.graph.neighbors_directed(node_idx, petgraph::Incoming).collect::<Vec<NodeIndex>>();
+        let predecessors = mod_g.graph.neighbors_directed(node_idx, petgraph::Incoming).collect::<Vec<NodeIx>>();
         println!("{:?}", predecessors);
 
         println!("{:?}", mod_g);
@@ -46,7 +46,7 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
             GraphIRNodeType::Constant(tail_param) => tail_param,
             _ => return Err(MapError::new(format!("Expect constant for tail Op parameter, however got {}, {}", tail_param_weight.node_type, tail_param_weight.tpe), node.id.to_string()))
         };
-        let successors = mod_g.graph.neighbors_directed(node_idx, petgraph::Outgoing).collect::<Vec<NodeIndex>>();
+        let successors = mod_g.graph.neighbors_directed(node_idx, petgraph::Outgoing).collect::<Vec<NodeIx>>();
         assert_eq!(successors.len(), 1);
         let unique_successor = successors[0];
         let in_bits = get_gather_bits(mod_g, in_node)?;
@@ -76,7 +76,7 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
             GraphIRNodeType::Op(Pad(_, _)) => Some(n),
             _ => None
         }
-    }).collect::<Vec<NodeIndex>>();
+    }).collect::<Vec<NodeIx>>();
 
     for node_idx in node_to_map {
         let node = mod_g.graph.node_weight(node_idx).unwrap();

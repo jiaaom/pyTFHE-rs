@@ -1,4 +1,3 @@
-use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::fmt::Display;
 use std::hash::{Hash, Hasher};
@@ -9,7 +8,7 @@ use crate::firrtl::ir::{Type};
 use crate::firrtl::op::PrimOp;
 use petgraph::graphmap::{DiGraphMap, NodeTrait};
 use petgraph::Graph;
-use petgraph::stable_graph::StableGraph;
+use petgraph::stable_graph::{StableDiGraph, StableGraph};
 
 #[derive(Debug)]
 pub enum GraphIRNodeType {
@@ -18,11 +17,11 @@ pub enum GraphIRNodeType {
     Wire,
     Constant(BigInt),
     Register,
-    Op(PrimOp<NodeIndex>),
+    Op(PrimOp<NodeIx>),
 
     // Used for Mapping
-    Scatter(Vec<NodeIndex>),
-    Gather(Vec<NodeIndex>),
+    Scatter(Vec<NodeIx>),
+    Gather(Vec<NodeIx>),
 }
 
 impl Display for GraphIRNodeType {
@@ -112,8 +111,10 @@ impl Display for GraphIRNode {
     }
 }
 
-pub type GraphIR = StableGraph<GraphIRNode, GraphIREdge, Directed>;
-pub type Namespace = HashMap<String, NodeIndex>;
+pub type NodeIxDatatype = usize;
+pub type NodeIx = NodeIndex<NodeIxDatatype>;
+pub type GraphIR = StableDiGraph<GraphIRNode, GraphIREdge, NodeIxDatatype>;
+pub type Namespace = HashMap<String, NodeIx>;
 
 #[derive(Debug)]
 pub struct ModuleGraph {
@@ -126,37 +127,37 @@ impl ModuleGraph {
     pub fn new(mod_name: String) -> Self {
         ModuleGraph {
             module_name: mod_name,
-            graph: GraphIR::new(),
+            graph: GraphIR::default(),
             namespace: Namespace::new(),
         }
     }
 
-    pub fn add_node(&mut self, node: GraphIRNode) -> NodeIndex {
+    pub fn add_node(&mut self, node: GraphIRNode) -> NodeIx {
         let name = node.id.clone();
         let node_index = self.graph.add_node(node);
         self.namespace.insert(name, node_index);
         node_index
     }
 
-    pub fn add_edge(&mut self, src: NodeIndex, dst: NodeIndex) {
+    pub fn add_edge(&mut self, src: NodeIx, dst: NodeIx) {
         self.graph.add_edge(src, dst, GraphIREdge {});
     }
 
-    pub fn update_type(&mut self, id: NodeIndex, new_type: Type) {
+    pub fn update_type(&mut self, id: NodeIx, new_type: Type) {
         self.graph[id].tpe = new_type;
     }
 
-    pub fn node_weight(&self, id: NodeIndex) -> Option<&GraphIRNode> {
+    pub fn node_weight(&self, id: NodeIx) -> Option<&GraphIRNode> {
         self.graph.node_weight(id)
     }
 
-    pub fn remove_node(&mut self, id: NodeIndex) {
+    pub fn remove_node(&mut self, id: NodeIx) {
         self.namespace.remove(&self.graph[id].id);
         self.graph.remove_node(id);
     }
 
-    pub fn update_successors_reference(&mut self, id: NodeIndex, old_ref: NodeIndex, new_ref: NodeIndex) {
-        let successors = self.graph.neighbors_directed(id, petgraph::Outgoing).collect::<Vec<NodeIndex>>();
+    pub fn update_successors_reference(&mut self, id: NodeIx, old_ref: NodeIx, new_ref: NodeIx) {
+        let successors = self.graph.neighbors_directed(id, petgraph::Outgoing).collect::<Vec<NodeIx>>();
         for succ in successors {
             let succ_node = self.graph.node_weight_mut(succ).unwrap();
             match &mut succ_node.node_type {
