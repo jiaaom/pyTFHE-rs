@@ -49,8 +49,11 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
         let out_bits = get_scatter_bits(mod_g, unique_successor)?;
 
         // Connect Tail with tail_p
-        (tail_p.to_usize().unwrap()..in_bits.len()).for_each(|i| {
-            mod_g.add_edge(in_bits[i], out_bits[i - tail_p.to_usize().unwrap()]);
+        // (tail_p.to_usize().unwrap()..in_bits.len()).for_each(|i| {
+        //     mod_g.add_edge(in_bits[i], out_bits[i - tail_p.to_usize().unwrap()]);
+        // });
+        (tail_p.to_usize().unwrap()..out_bits.len()).for_each(|i| {
+            mod_g.add_edge(in_bits[i], out_bits[i]);
         });
 
         // remove nodes

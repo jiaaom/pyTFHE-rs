@@ -18,7 +18,7 @@ use snfs::map::wire_map::wire_map;
 
 fn main() {
     let mut parser = tree_sitter::Parser::new();
-    let source_code: String = fs::read_to_string("./test_fir/Not.lo.fir").unwrap();
+    let source_code: String = fs::read_to_string("./test_fir/Adder.lo.fir").unwrap();
     parser
         .set_language(tree_sitter_firrtl::language())
         .expect("Error loading firrtl language");

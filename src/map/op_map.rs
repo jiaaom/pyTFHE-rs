@@ -30,10 +30,17 @@ pub fn op_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
 
     fn add_map(mod_g: &mut ModuleGraph, a_bits: Vec<NodeIx>, b_bits: Vec<NodeIx>, out_bits: Vec<NodeIx>) -> Result<(), MapError> {
         assert_eq!(a_bits.len(), b_bits.len());
+        assert_eq!(a_bits.len() + 1, out_bits.len());
         // cascade fadd and connect to out_bits
-        let mut carry = mod_g.zero();
-
-        todo!("add_map");
+        let carry_out = a_bits.iter().zip(b_bits.iter()).zip(out_bits.iter()).fold(mod_g.zero(),
+            |carry, ((a, b), out)| {
+                let (out_bit, carry_out) = mod_g.fadd(*a, *b, carry);
+                mod_g.add_edge(out_bit, *out);
+                carry_out
+            });
+        // connect carry_out to last out_bit
+        mod_g.add_edge(carry_out, *out_bits.last().unwrap());
+        Ok(())
     }
 
     fn not_map(mod_g: &mut ModuleGraph, a_bits: Vec<NodeIx>, out_bits: Vec<NodeIx>) -> Result<(), MapError> {
@@ -66,6 +73,7 @@ pub fn op_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
                 let unique_successor = mod_g.graph.neighbors_directed(node_idx, petgraph::Outgoing).collect::<Vec<NodeIx>>()[0];
                 let out_bits = get_scatter_bits(mod_g, unique_successor)?;
                 add_map(mod_g, a_bits, b_bits, out_bits)?;
+                clean_op_node(mod_g, node_idx)?;
             },
             PrimOp::Not(a) => {
                 let a_bits = get_gather_bits(mod_g, a)?;
