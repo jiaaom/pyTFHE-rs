@@ -36,12 +36,8 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
             _ => return Err(MapError::new(format!("Tail Map need to take Tail Node"), node.id.to_string()))
         };
         let tail_param_weight = mod_g.node_weight(tail_param).unwrap().clone();
-        println!("{:?}", tail_param_weight);
-        println!("{:?}", node);
         let predecessors = mod_g.graph.neighbors_directed(node_idx, petgraph::Incoming).collect::<Vec<NodeIx>>();
-        println!("{:?}", predecessors);
 
-        println!("{:?}", mod_g);
         let tail_p = match tail_param_weight.node_type {
             GraphIRNodeType::Constant(tail_param) => tail_param,
             _ => return Err(MapError::new(format!("Expect constant for tail Op parameter, however got {}, {}", tail_param_weight.node_type, tail_param_weight.tpe), node.id.to_string()))

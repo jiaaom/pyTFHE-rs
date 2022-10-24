@@ -1,6 +1,5 @@
 use petgraph::graph::{Node, NodeIndex};
 use crate::firrtl::ir::Type::{SInt, UInt};
-use crate::firrtl::op::PrimOp;
 use crate::graph_ir::graph::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 
 
@@ -29,14 +28,10 @@ pub fn remove_wires(mod_g: &mut ModuleGraph) {
             _ => None
         }
     }).collect();
-    println!("{:?}", mod_g.graph.node_weight(NodeIx::new(8)).unwrap());
-    println!("{:?}", to_rm_nodes);
 
     for node in to_rm_nodes {
         mod_g.graph.remove_node(node);
     }
-
-    println!("{:?}", mod_g.graph.node_weight(NodeIx::new(8)).unwrap());
     ()
 }
 

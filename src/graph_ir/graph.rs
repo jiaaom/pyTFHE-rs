@@ -162,10 +162,10 @@ impl ModuleGraph {
             let succ_node = self.graph.node_weight_mut(succ).unwrap();
             match &mut succ_node.node_type {
                 GraphIRNodeType::Op(op) => {
-                    println!("Updating Op");
-                    println!("Old: {:?}", op);
+                    // println!("Updating Op");
+                    // println!("Old: {:?}", op);
                     op.update_reference(old_ref, new_ref);
-                    println!("New: {:?}", op);
+                    // println!("New: {:?}", op);
                 }
                 GraphIRNodeType::Scatter(bits) => {
                     todo!()

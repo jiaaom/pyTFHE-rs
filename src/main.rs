@@ -18,7 +18,7 @@ use snfs::map::wire_map::wire_map;
 
 fn main() {
     let mut parser = tree_sitter::Parser::new();
-    let source_code: String = fs::read_to_string("./test_fir/Adder.lo.fir").unwrap();
+    let source_code: String = fs::read_to_string("./test_fir/Not.lo.fir").unwrap();
     parser
         .set_language(tree_sitter_firrtl::language())
         .expect("Error loading firrtl language");
@@ -33,11 +33,10 @@ fn main() {
                 let mut m = m.unwrap();
                 let mod_name = m.module_name.clone();
                 infer_type(&mut m).unwrap();
-                println!("{:?}", m.graph.node_weight(NodeIndex::new(8)).unwrap());
                 remove_wires(&mut m);
                 connection_map(&mut m);
                 wire_map(&mut m).unwrap();
-                // op_map(&mut m).unwrap();
+                op_map(&mut m).unwrap();
 
                 let dot_str = format!("{}", Dot::with_config(&m.graph, &[Config::EdgeNoLabel]));
                 let dot_file_name = format!("{}.dot", mod_name);

@@ -4,6 +4,7 @@ use crate::error::MapError;
 use crate::firrtl::ir::Module;
 use crate::firrtl::op::PrimOp;
 use crate::graph_ir::graph::{GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::map::gates_gen::GateGen;
 use crate::map::wire_map::{get_gather_bits, get_scatter_bits};
 
 /*
@@ -11,8 +12,40 @@ use crate::map::wire_map::{get_gather_bits, get_scatter_bits};
  *     - All OP Nodes
  */
 pub fn op_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
+    fn clean_op_node(mod_g: &mut ModuleGraph, node_idx: NodeIx) -> Result<(), MapError> {
+        // get predecessors
+        let predecessors = mod_g.graph.neighbors_directed(node_idx, petgraph::Incoming).collect::<Vec<NodeIx>>();
+        // get successors
+        let successors = mod_g.graph.neighbors_directed(node_idx, petgraph::Outgoing).collect::<Vec<NodeIx>>();
+        // remove node and its predecessors and successors
+        mod_g.remove_node(node_idx);
+        predecessors.iter().for_each(|p| {
+            mod_g.remove_node(*p);
+        });
+        successors.iter().for_each(|s| {
+            mod_g.remove_node(*s);
+        });
+        Ok(())
+    }
+
     fn add_map(mod_g: &mut ModuleGraph, a_bits: Vec<NodeIx>, b_bits: Vec<NodeIx>, out_bits: Vec<NodeIx>) -> Result<(), MapError> {
-        todo!()
+        assert_eq!(a_bits.len(), b_bits.len());
+        // cascade fadd and connect to out_bits
+        let mut carry = mod_g.zero();
+
+        todo!("add_map");
+    }
+
+    fn not_map(mod_g: &mut ModuleGraph, a_bits: Vec<NodeIx>, out_bits: Vec<NodeIx>) -> Result<(), MapError> {
+        assert_eq!(a_bits.len(), out_bits.len());
+        let a_not_nodes = a_bits.iter().map(|a_bit| {
+            mod_g.not(*a_bit)
+        }).collect::<Vec<NodeIx>>();
+        // connect a_not_nodes to out_bits
+        a_not_nodes.iter().zip(out_bits.iter()).for_each(|(a_not_node, out_bit)| {
+            mod_g.add_edge(*a_not_node, *out_bit);
+        });
+        Ok(())
     }
 
     let node_to_map: Vec<NodeIx> = mod_g.graph.node_indices().filter_map(|n| {
@@ -33,6 +66,13 @@ pub fn op_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
                 let unique_successor = mod_g.graph.neighbors_directed(node_idx, petgraph::Outgoing).collect::<Vec<NodeIx>>()[0];
                 let out_bits = get_scatter_bits(mod_g, unique_successor)?;
                 add_map(mod_g, a_bits, b_bits, out_bits)?;
+            },
+            PrimOp::Not(a) => {
+                let a_bits = get_gather_bits(mod_g, a)?;
+                let unique_successor = mod_g.graph.neighbors_directed(node_idx, petgraph::Outgoing).collect::<Vec<NodeIx>>()[0];
+                let out_bits = get_scatter_bits(mod_g, unique_successor)?;
+                not_map(mod_g, a_bits, out_bits)?;
+                clean_op_node(mod_g, node_idx)?;
             },
             _ => return Err(MapError::new(format!("Op Not Implemented: {}", op), node.id.to_string()))
         }
