@@ -12,6 +12,7 @@ use snfs::graph_ir::check::weakly_connected_components;
 use snfs::graph_ir::infer_type::infer_type;
 use snfs::graph_ir::translate::translate_circuit;
 use snfs::map::connection_map::{connection_map, remove_wires};
+use snfs::map::op_map::op_map;
 use snfs::map::wire_map::wire_map;
 
 
@@ -36,6 +37,7 @@ fn main() {
                 remove_wires(&mut m);
                 connection_map(&mut m);
                 wire_map(&mut m).unwrap();
+                // op_map(&mut m).unwrap();
 
                 let dot_str = format!("{}", Dot::with_config(&m.graph, &[Config::EdgeNoLabel]));
                 let dot_file_name = format!("{}.dot", mod_name);
