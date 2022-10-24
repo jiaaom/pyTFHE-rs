@@ -168,6 +168,7 @@ impl<T> PrimOp<T> {
             _ => panic!("Unknown PrimOp"),
         }
     }
+
 }
 
 impl PrimOp<Type> {
@@ -284,8 +285,47 @@ impl PrimOp<Type> {
             PrimOp::Mux(UInt(1), SInt(e1), SInt(e2)) => SInt(*e1.max(e2)),
             PrimOp::Mux(_, _, _) => panic!("Mux condition must be a UInt(1)"),
 
-
             _ => panic!("Unknown PrimOp {}", self),
+        }
+    }
+}
+impl PrimOp<NodeIndex> {
+    pub fn update_reference(&mut self, orig: NodeIndex, new: NodeIndex) {
+        *self = match self {
+            PrimOp::Add(a, b) => PrimOp::Add(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Sub(a, b) => PrimOp::Sub(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Mul(a, b) => PrimOp::Mul(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Div(a, b) => PrimOp::Div(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Rem(a, b) => PrimOp::Rem(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Lt(a, b) => PrimOp::Lt(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Leq(a, b) => PrimOp::Leq(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Gt(a, b) => PrimOp::Gt(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Geq(a, b) => PrimOp::Geq(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Eq(a, b) => PrimOp::Eq(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Neq(a, b) => PrimOp::Neq(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Pad(a, b) => PrimOp::Pad(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::AsUInt(a, b) => PrimOp::AsUInt(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::AsSInt(a, b) => PrimOp::AsSInt(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Shl(a, b) => PrimOp::Shl(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Shr(a, b) => PrimOp::Shr(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Dshl(a, b) => PrimOp::Dshl(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Dshr(a, b) => PrimOp::Dshr(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Cvt(a) => PrimOp::Cvt(if a == &orig { new.clone() } else { a.clone() }),
+            PrimOp::And(a, b) => PrimOp::And(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Or(a, b) => PrimOp::Or(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Xor(a, b) => PrimOp::Xor(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Not(a) => PrimOp::Not(if a == &orig { new.clone() } else { a.clone() }),
+            PrimOp::Cat(a, b) => PrimOp::Cat(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Head(a, b) => PrimOp::Head(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Tail(a, b) => PrimOp::Tail(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }),
+            PrimOp::Bits(a, b, c) => PrimOp::Bits(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }, if c == &orig { new.clone() } else { c.clone() }),
+            PrimOp::Mux(a, b, c) => PrimOp::Mux(if a == &orig { new.clone() } else { a.clone() }, if b == &orig { new.clone() } else { b.clone() }, if c == &orig { new.clone() } else { c.clone() }),
+            PrimOp::AsClock(a) => PrimOp::AsClock(if a == &orig { new.clone() } else { a.clone() }),
+            PrimOp::AsAsyncReset(a) => PrimOp::AsAsyncReset(if a == &orig { new.clone() } else { a.clone() }),
+            PrimOp::Neg(a) => PrimOp::Neg(if a == &orig { new.clone() } else { a.clone() }),
+            PrimOp::Andr(a) => PrimOp::Andr(if a == &orig { new.clone() } else { a.clone() }),
+            PrimOp::Orr(a) => PrimOp::Orr(if a == &orig { new.clone() } else { a.clone() }),
+            PrimOp::Xorr(a) => PrimOp::Xorr(if a == &orig { new.clone() } else { a.clone() }),
         }
     }
 }

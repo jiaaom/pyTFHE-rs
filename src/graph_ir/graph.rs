@@ -9,6 +9,7 @@ use crate::firrtl::ir::{Type};
 use crate::firrtl::op::PrimOp;
 use petgraph::graphmap::{DiGraphMap, NodeTrait};
 use petgraph::Graph;
+use petgraph::stable_graph::StableGraph;
 
 #[derive(Debug)]
 pub enum GraphIRNodeType {
@@ -18,9 +19,27 @@ pub enum GraphIRNodeType {
     Constant(BigInt),
     Register,
     Op(PrimOp<NodeIndex>),
+
+    // Used for Mapping
     Scatter(Vec<NodeIndex>),
     Gather(Vec<NodeIndex>),
 }
+
+impl Display for GraphIRNodeType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            GraphIRNodeType::Input => write!(f, "Input"),
+            GraphIRNodeType::Output => write!(f, "Output"),
+            GraphIRNodeType::Wire => write!(f, "Wire"),
+            GraphIRNodeType::Constant(i) => write!(f, "Constant<{}>", i),
+            GraphIRNodeType::Register => write!(f, "Register"),
+            GraphIRNodeType::Op(op) => write!(f, "Op<{}>", op),
+            GraphIRNodeType::Scatter(v) => write!(f, "Scatter{}", v.len()),
+            GraphIRNodeType::Gather(v) => write!(f, "Gather{}", v.len()),
+        }
+    }
+}
+
 
 impl Clone for GraphIRNodeType {
     fn clone(&self) -> Self {
@@ -87,13 +106,13 @@ impl Display for GraphIRNode {
             GraphIRNodeType::Constant(i) => write!(f, "constant {}", i),
             GraphIRNodeType::Register => write!(f, "reg {}", self.id),
             GraphIRNodeType::Op(op) => write!(f, "{}", op),
-            GraphIRNodeType::Scatter(bits) => write!(f, "scatter {}", bits.len()),
-            GraphIRNodeType::Gather(bits) => write!(f, "gather {}", bits.len()),
+            GraphIRNodeType::Scatter(bits) => write!(f, "scatter {}", self.id),
+            GraphIRNodeType::Gather(bits) => write!(f, "gather {}", self.id),
         }
     }
 }
 
-pub type GraphIR = DiGraph<GraphIRNode, GraphIREdge>;
+pub type GraphIR = StableGraph<GraphIRNode, GraphIREdge, Directed>;
 pub type Namespace = HashMap<String, NodeIndex>;
 
 #[derive(Debug)]
@@ -129,5 +148,32 @@ impl ModuleGraph {
 
     pub fn node_weight(&self, id: NodeIndex) -> Option<&GraphIRNode> {
         self.graph.node_weight(id)
+    }
+
+    pub fn remove_node(&mut self, id: NodeIndex) {
+        self.namespace.remove(&self.graph[id].id);
+        self.graph.remove_node(id);
+    }
+
+    pub fn update_successors_reference(&mut self, id: NodeIndex, old_ref: NodeIndex, new_ref: NodeIndex) {
+        let successors = self.graph.neighbors_directed(id, petgraph::Outgoing).collect::<Vec<NodeIndex>>();
+        for succ in successors {
+            let succ_node = self.graph.node_weight_mut(succ).unwrap();
+            match &mut succ_node.node_type {
+                GraphIRNodeType::Op(op) => {
+                    println!("Updating Op");
+                    println!("Old: {:?}", op);
+                    op.update_reference(old_ref, new_ref);
+                    println!("New: {:?}", op);
+                }
+                GraphIRNodeType::Scatter(bits) => {
+                    todo!()
+                }
+                GraphIRNodeType::Gather(bits) => {
+                    todo!()
+                }
+                _ => (),
+            }
+        }
     }
 }

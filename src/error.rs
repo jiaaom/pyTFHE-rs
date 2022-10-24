@@ -68,3 +68,18 @@ impl Display for ProcessError {
     }
 }
 
+#[derive(Debug)]
+pub struct MapError {
+    message: String,
+    signal: String
+}
+
+impl MapError {
+    pub fn new(message: String, signal: String) -> Self {
+        Self { message, signal }
+    }
+
+    pub fn fmt(&self) -> String {
+        format!("{}: {}", self.message, self.signal)
+    }
+}
