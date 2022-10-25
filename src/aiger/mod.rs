@@ -1,3 +1,3 @@
 pub mod aiger;
-pub mod convert;
+pub mod aig_map;
 
