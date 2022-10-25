@@ -7,13 +7,13 @@ use std::process::exit;
 use petgraph::dot::{Config, Dot};
 use petgraph::graph::NodeIndex;
 use tree_sitter::{Parser, Language, Tree, Node};
-use snfs::firrtl::traverse::{traverse, traverse_circuit};
-use snfs::graph_ir::check::weakly_connected_components;
-use snfs::graph_ir::infer_type::infer_type;
-use snfs::graph_ir::translate::translate_circuit;
-use snfs::map::connection_map::{connection_map, remove_wires};
-use snfs::map::op_map::op_map;
-use snfs::map::wire_map::wire_map;
+use tnfs::firrtl::traverse::{traverse, traverse_circuit};
+use tnfs::graph_ir::check::weakly_connected_components;
+use tnfs::graph_ir::infer_type::infer_type;
+use tnfs::graph_ir::translate::translate_circuit;
+use tnfs::map::connection_map::{connection_map, remove_wires};
+use tnfs::map::op_map::op_map;
+use tnfs::map::wire_map::wire_map;
 
 
 fn main() {
