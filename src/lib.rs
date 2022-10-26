@@ -4,3 +4,4 @@ mod error;
 pub mod map;
 pub mod simulate;
 pub mod aiger;
+mod tests;

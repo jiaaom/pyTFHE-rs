@@ -7,16 +7,16 @@ use std::process::exit;
 use petgraph::dot::{Config, Dot};
 use petgraph::graph::NodeIndex;
 use tree_sitter::{Parser, Language, Tree, Node};
-use tnfs::firrtl::traverse::{traverse, traverse_circuit};
-use tnfs::graph_ir::check::weakly_connected_components;
-use tnfs::graph_ir::infer_type::infer_type;
-use tnfs::graph_ir::translate::translate_circuit;
-use tnfs::map::connection_map::{connection_map, remove_wires};
-use tnfs::map::op_map::op_map;
-use tnfs::map::wire_map::wire_map;
+use crate::firrtl::traverse::{traverse, traverse_circuit};
+use crate::graph_ir::check::weakly_connected_components;
+use crate::graph_ir::infer_type::infer_type;
+use crate::graph_ir::translate::translate_circuit;
+use crate::map::connection_map::{connection_map, remove_wires};
+use crate::map::op_map::op_map;
+use crate::map::wire_map::wire_map;
 
-
-fn main() {
+#[test]
+fn test_map() {
     let mut parser = tree_sitter::Parser::new();
     let source_code: String = fs::read_to_string("./test_fir/Adder.lo.fir").unwrap();
     parser
