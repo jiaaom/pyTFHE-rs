@@ -113,6 +113,7 @@ impl Display for GraphIRNode {
 
 pub type NodeIxDatatype = usize;
 pub type NodeIx = NodeIndex<NodeIxDatatype>;
+pub type EdgeIx = EdgeIndex<NodeIxDatatype>;
 pub type GraphIR = StableDiGraph<GraphIRNode, GraphIREdge, NodeIxDatatype>;
 pub type Namespace = HashMap<String, NodeIx>;
 
