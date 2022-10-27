@@ -2,8 +2,9 @@ use std::fs;
 use std::io::Write;
 use clap::Parser;
 use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
+use std::io::prelude::*;
 use flate2::Compression;
-use flate2::write::ZlibEncoder;
+use flate2::write::GzEncoder;
 
 /// TNFS Assembler that turns an Aiger file into a TNFS binary
 #[derive(Parser, Debug)]
@@ -32,7 +33,7 @@ fn main() {
     let bin = aiger.to_bin();
 
     if args.compress {
-        let mut e  = ZlibEncoder::new(Vec::new(), Compression::default());
+        let mut e = GzEncoder::new(Vec::new(), Compression::default());
         let bin_raw: &[u8] = &bin;
         e.write_all(bin_raw).unwrap();
         let compressed = e.finish().unwrap();

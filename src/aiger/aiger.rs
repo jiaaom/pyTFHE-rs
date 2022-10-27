@@ -24,7 +24,7 @@ impl SignalSource {
         } else {
             self.idx * 2
         };
-        i.to_le_bytes().to_vec()
+        i.to_be_bytes().to_vec()
     }
 }
 
@@ -40,17 +40,19 @@ pub enum AigInstruction {
 impl AigInstruction{
     pub fn to_bin(&self) -> Vec<u8> {
         match self {
-            AigInstruction::Header => 0_usize.to_le_bytes().to_vec().repeat(2),
-            AigInstruction::Input => (!0_usize).to_le_bytes().to_vec().repeat(2),
+            AigInstruction::Header => 0_usize.to_be_bytes().to_vec().repeat(2),
+            AigInstruction::Input => (!0_usize).to_be_bytes().to_vec().repeat(2),
             AigInstruction::Latch(s) => {
-                let lhs = (!0_usize).to_le_bytes().to_vec();
+                let lhs = (!0_usize).to_be_bytes().to_vec();
                 let rhs = s.to_bin();
                 [lhs, rhs].concat()
             }
             AigInstruction::Output(s) => {
-                let lhs = (!1_usize).to_le_bytes().to_vec();
+                let lhs = (!1_usize).to_be_bytes().to_vec();
                 let rhs = s.to_bin();
-                [lhs, rhs].concat()
+                let out = [lhs, rhs].concat();
+                println!("out: {:?}", out);
+                out
             }
             AigInstruction::And(s1, s2) => {
                 let lhs = s1.to_bin();
@@ -178,7 +180,7 @@ impl AigerGraphGen for AigerGraph {
                 invert: from_ivt,
             }))
         }).collect();
-        // add output nodes
+        // add and nodes
         let and_nodes: Vec<NodeIx> = and_lines.iter().map(|i| {
             let splited = i.split(" ").collect::<Vec<&str>>();
             let (to, from1, from2) = (
@@ -202,6 +204,7 @@ impl AigerGraphGen for AigerGraph {
             ))
         }).collect();
 
+        // add output nodes
         let output_nodes = output_lines.iter().map(|i| {
             let (idx, ivt) = AigerGraph::parse_idx_ivt(i.parse::<u64>().unwrap());
             let out_idx = get_next_idx(&mut max_node_idx);
@@ -264,10 +267,18 @@ impl AigerGraphGen for AigerGraph {
         // // sort instructions
         // instructions.sort();
         let mut instructions = Vec::new();
-        for i in 1..self.config.0 {
+        let max_node_idx = self.graph.node_count();
+        for i in 1..max_node_idx+1 {
             let inst = self.id_map.get(&(i as usize)).unwrap();
+            // match inst {
+            //     AigInstruction::Output(_) => println!("output"),
+            //     _ => ()
+            // };
             instructions.push(inst.clone());
         }
+        // append Header at beginning of asm
+        let header = AigInstruction::Header;
+        instructions.insert(0, header);
         instructions
     }
 
