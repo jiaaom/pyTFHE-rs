@@ -205,8 +205,6 @@ impl AigerGraphGen for AigerGraph {
         let output_nodes = output_lines.iter().map(|i| {
             let (idx, ivt) = AigerGraph::parse_idx_ivt(i.parse::<u64>().unwrap());
             let out_idx = get_next_idx(&mut max_node_idx);
-            println!("out_idx: {}", out_idx);
-            assert_eq!(ivt, false);
             g.add_node(out_idx as usize, AigInstruction::Output(SignalSource {
                 idx: idx as usize,
                 invert: ivt,

@@ -1,6 +1,9 @@
 use std::fs;
+use std::io::Write;
 use clap::Parser;
 use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
+use flate2::Compression;
+use flate2::write::ZlibEncoder;
 
 /// TNFS Assembler that turns an Aiger file into a TNFS binary
 #[derive(Parser, Debug)]
@@ -14,6 +17,9 @@ struct Args {
     #[arg(short, long)]
     yosys: bool,
 
+    #[arg(short, long)]
+    compress: bool,
+
     /// Input AIGER file
     input: String,
 }
@@ -25,5 +31,13 @@ fn main() {
     let aiger = AigerGraph::from_aiger(aig_str);
     let bin = aiger.to_bin();
 
-    std::fs::write(args.output.clone(), bin).expect(format!("Unable to create file {}", args.output).as_str());
+    if args.compress {
+        let mut e  = ZlibEncoder::new(Vec::new(), Compression::default());
+        let bin_raw: &[u8] = &bin;
+        e.write_all(bin_raw).unwrap();
+        let compressed = e.finish().unwrap();
+        std::fs::write(args.output.clone(), compressed).expect(format!("Unable to create file {}.zlib", args.output).as_str());
+    } else {
+        std::fs::write(args.output.clone(), bin).expect(format!("Unable to create file {}", args.output).as_str());
+    }
 }

@@ -5,6 +5,12 @@ edition = "2021"
 
 authors = ["Entropy Xu <entropy.xuceyu@gmail.com>"]
 
+[profile.dev]
+opt-level = 0
+
+[profile.release]
+opt-level = 3
+
 [dependencies.uuid]
 version = "1.2.1"
 features = [
@@ -19,3 +25,4 @@ petgraph = "0.6.2"
 num = "0.4.0"
 tree-sitter-firrtl = {path = "tree-sitter-firrtl"}
 clap = {version="4.0.18", features=["derive"]}
+flate2 = "1.0.24"
