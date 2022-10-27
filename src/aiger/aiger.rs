@@ -1,3 +1,4 @@
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::io::Read;
@@ -10,18 +11,54 @@ use crate::graph_ir::graph::{EdgeIx, NodeIx, NodeIxDatatype};
 
 pub type SignalIx = usize;
 
-#[derive(Debug)]
+#[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Copy, Clone)]
 pub struct SignalSource {
     idx: SignalIx,
     invert: bool,
 }
 
-#[derive(Debug)]
+impl SignalSource {
+    pub fn to_bin(&self) -> Vec<u8> {
+        let i = if self.invert {
+            self.idx * 2 + 1
+        } else {
+            self.idx * 2
+        };
+        i.to_le_bytes().to_vec()
+    }
+}
+
+#[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Copy, Clone)]
 pub enum AigInstruction {
-    And(SignalSource, SignalSource),
-    Latch(SignalSource),
+    Header,
     Input,
+    Latch(SignalSource),
     Output(SignalSource),
+    And(SignalSource, SignalSource),
+}
+
+impl AigInstruction{
+    pub fn to_bin(&self) -> Vec<u8> {
+        match self {
+            AigInstruction::Header => 0_usize.to_le_bytes().to_vec().repeat(2),
+            AigInstruction::Input => (!0_usize).to_le_bytes().to_vec().repeat(2),
+            AigInstruction::Latch(s) => {
+                let lhs = (!0_usize).to_le_bytes().to_vec();
+                let rhs = s.to_bin();
+                [lhs, rhs].concat()
+            }
+            AigInstruction::Output(s) => {
+                let lhs = (!1_usize).to_le_bytes().to_vec();
+                let rhs = s.to_bin();
+                [lhs, rhs].concat()
+            }
+            AigInstruction::And(s1, s2) => {
+                let lhs = s1.to_bin();
+                let rhs = s2.to_bin();
+                [lhs, rhs].concat()
+            }
+        }
+    }
 }
 
 pub type AigerGraphType = StableDiGraph<usize, (), NodeIxDatatype>;
@@ -43,9 +80,9 @@ pub trait AigerGraphGen {
 
     fn to_aiger(&self) -> String;
 
-    fn to_asm<W>(&self) -> Vec<AigInstruction>;
+    fn to_asm(&self) -> Vec<AigInstruction>;
 
-    fn from_asm<W>(asm: Vec<AigInstruction>) -> AigerGraph;
+    fn from_asm(asm: Vec<AigInstruction>) -> AigerGraph;
 
     fn to_bin(&self) -> Vec<u8>;
 
@@ -209,19 +246,34 @@ impl AigerGraphGen for AigerGraph {
     }
 
     fn to_bin(&self) -> Vec<u8> {
-        todo!()
+        let insts = self.to_asm();
+        let mut ret = vec![];
+        for i in insts {
+            let mut inst_bin = i.to_bin();
+            assert_eq!(inst_bin.len(), 16);
+            ret.append(&mut inst_bin);
+        }
+        ret
     }
 
     fn from_bin(bin: Vec<u8>) -> AigerGraph {
         todo!()
     }
 
-
-    fn to_asm<W>(&self) -> Vec<AigInstruction> {
-        todo!()
+    fn to_asm(&self) -> Vec<AigInstruction> {
+        // sort aig instructions
+        // let mut instructions: Vec<_> = self.id_map.values().cloned().collect();
+        // // sort instructions
+        // instructions.sort();
+        let mut instructions = Vec::new();
+        for i in 1..self.config.0 {
+            let inst = self.id_map.get(&(i as usize)).unwrap();
+            instructions.push(inst.clone());
+        }
+        instructions
     }
 
-    fn from_asm<W>(asm: Vec<AigInstruction>) -> AigerGraph {
+    fn from_asm(asm: Vec<AigInstruction>) -> AigerGraph {
         todo!()
     }
 }

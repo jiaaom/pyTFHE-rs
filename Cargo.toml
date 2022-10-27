@@ -3,6 +3,8 @@ name = "tnfs"
 version = "0.1.0"
 edition = "2021"
 
+authors = ["Entropy Xu <entropy.xuceyu@gmail.com>"]
+
 [dependencies.uuid]
 version = "1.2.1"
 features = [
@@ -16,3 +18,4 @@ tree-sitter = "0.17"
 petgraph = "0.6.2"
 num = "0.4.0"
 tree-sitter-firrtl = {path = "tree-sitter-firrtl"}
+clap = {version="4.0.18", features=["derive"]}

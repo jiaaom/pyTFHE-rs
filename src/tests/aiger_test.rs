@@ -6,5 +6,17 @@ fn test_aiger() {
     // read from add.aig to string
     let aig_str = fs::read_to_string("test_files/add.aig").expect("Unable to read file");
     let aiger = AigerGraph::from_aiger(aig_str);
-    println!("{:?}", aiger);
+    let bin = aiger.to_bin();
+    // iterate bin as 16 bytes groups
+    for i in 0..bin.len() / 16 {
+        let mut inst_bin = vec![];
+        for j in 0..16 {
+            inst_bin.push(bin[i * 16 + j]);
+        }
+        print!("{}\t|\t", i);
+        for x in inst_bin {
+            print!("{:02X?}", x);
+        }
+        println!();
+    }
 }
