@@ -6,7 +6,10 @@ use std::ops::Sub;
 use petgraph::visit::EdgeRef;
 use crate::simulate::signal_state::{SignalState, WithBooleanLogic};
 
-pub fn aig_simulate<S: Clone + Debug>(aig: AigerGraph, inputs: HashMap<SignalIx, SignalState<S>>) -> HashMap<SignalIx, SignalState<S>> {
+pub fn aig_simulate<S: Clone + Debug>(aig: AigerGraph, inputs: HashMap<SignalIx, SignalState<S>>) -> HashMap<SignalIx, SignalState<S>>
+where
+    SignalState<S>: WithBooleanLogic,
+{
     let mut state: HashMap<SignalIx, SignalState<S>> = HashMap::new();
     let mut ready_state: HashMap<SignalIx, u8> = HashMap::new();
     for signal in aig.id_map.keys() {
