@@ -13,8 +13,8 @@ pub type SignalIx = usize;
 
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Copy, Clone)]
 pub struct SignalSource {
-    idx: SignalIx,
-    invert: bool,
+    pub idx: SignalIx,
+    pub invert: bool,
 }
 
 impl SignalSource {
@@ -68,8 +68,11 @@ pub type AigerGraphType = StableDiGraph<usize, (), NodeIxDatatype>;
 pub struct AigerGraph {
     pub graph: AigerGraphType,
     pub id_map: HashMap<SignalIx, AigInstruction>,
-    pub node_map: HashMap<SignalIx, NodeIx>,
-    pub config: (u64, u64, u64, u64, u64)
+    pub id_to_node: HashMap<SignalIx, NodeIx>,
+    pub node_to_id: HashMap<NodeIx, SignalIx>,
+    pub config: (u64, u64, u64, u64, u64),
+    pub inputs: Vec<SignalIx>,
+    pub outputs: Vec<SignalIx>,
 }
 
 pub trait AigerGraphGen {
@@ -102,8 +105,11 @@ impl AigerGraphGen for AigerGraph {
         let g = AigerGraphType::default();
         AigerGraph {
             graph: g,
+            inputs: Vec::new(),
+            outputs: Vec::new(),
             id_map: HashMap::new(),
-            node_map: HashMap::new(),
+            id_to_node: HashMap::new(),
+            node_to_id: HashMap::new(),
             config: (0, 0, 0, 0, 0)
         }
     }
@@ -112,9 +118,11 @@ impl AigerGraphGen for AigerGraph {
         let node = self.graph.add_node(id);
         // check id not exist in map
         assert_eq!(self.id_map.contains_key(&id), false);
-        assert_eq!(self.node_map.contains_key(&id), false);
+        assert_eq!(self.id_to_node.contains_key(&id), false);
+        assert_eq!(self.node_to_id.contains_key(&node), false);
         self.id_map.insert(id, inst);
-        self.node_map.insert(id, node);
+        self.id_to_node.insert(id, node);
+        self.node_to_id.insert(node, id);
         node
     }
 
@@ -123,8 +131,8 @@ impl AigerGraphGen for AigerGraph {
     }
 
     fn add_edge_by_id(&mut self, src: SignalIx, dst: SignalIx) -> EdgeIx {
-        let src_node = self.node_map.get(&src).unwrap();
-        let dst_node = self.node_map.get(&dst).unwrap();
+        let src_node = self.id_to_node.get(&src).unwrap();
+        let dst_node = self.id_to_node.get(&dst).unwrap();
         self.graph.add_edge(*src_node, *dst_node, ())
     }
 
@@ -162,6 +170,7 @@ impl AigerGraphGen for AigerGraph {
         for i in input_lines {
             let (idx, ivt) = AigerGraph::parse_idx_ivt(i.parse::<u64>().unwrap());
             assert_eq!(ivt, false);
+            g.inputs.push(idx as SignalIx);
             g.add_node(idx as usize, AigInstruction::Input);
         }
         // add latch nodes
@@ -207,6 +216,7 @@ impl AigerGraphGen for AigerGraph {
         let output_nodes = output_lines.iter().map(|i| {
             let (idx, ivt) = AigerGraph::parse_idx_ivt(i.parse::<u64>().unwrap());
             let out_idx = get_next_idx(&mut max_node_idx);
+            g.outputs.push(out_idx as SignalIx);
             g.add_node(out_idx as usize, AigInstruction::Output(SignalSource {
                 idx: idx as usize,
                 invert: ivt,
@@ -221,17 +231,17 @@ impl AigerGraphGen for AigerGraph {
             let inst = g.id_map.get(&node).unwrap();
             match inst {
                 AigInstruction::And(src1, src2) => {
-                    let src1_node = g.node_map.get(&src1.idx).unwrap().clone();
-                    let src2_node = g.node_map.get(&src2.idx).unwrap().clone();
+                    let src1_node = g.id_to_node.get(&src1.idx).unwrap().clone();
+                    let src2_node = g.id_to_node.get(&src2.idx).unwrap().clone();
                     g.add_edge(src1_node, *x);
                     g.add_edge(src2_node, *x);
                 }
                 AigInstruction::Latch(src) => {
-                    let src_node = g.node_map.get(&src.idx).unwrap().clone();
+                    let src_node = g.id_to_node.get(&src.idx).unwrap().clone();
                     g.add_edge(src_node, *x);
                 }
                 AigInstruction::Output(src) => {
-                    let src_node = g.node_map.get(&src.idx).unwrap().clone();
+                    let src_node = g.id_to_node.get(&src.idx).unwrap().clone();
                     g.add_edge(src_node, *x);
                 }
                 _ => panic!("not and"),
