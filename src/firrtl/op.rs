@@ -120,7 +120,6 @@ impl<T> fmt::Display for PrimOp<T> {
             PrimOp::Head(_a, _b) => write!(f, "head"),
             PrimOp::Tail(_a, _b) => write!(f, "tail"),
             PrimOp::Mux(_a, _b, _c) => write!(f, "mux"),
-            _ => write!(f, "Unknown OP"),
         }
     }
 }
@@ -164,7 +163,6 @@ impl<T> PrimOp<T> {
             PrimOp::Head(a, b) => PrimOp::Head(func(a.clone()), func(b.clone())),
             PrimOp::Tail(a, b) => PrimOp::Tail(func(a.clone()), func(b.clone())),
             PrimOp::Mux(a, b, c) => PrimOp::Mux(func(a.clone()), func(b.clone()), func(c.clone())),
-            _ => panic!("Unknown PrimOp"),
         }
     }
 }

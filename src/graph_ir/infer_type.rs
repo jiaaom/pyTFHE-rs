@@ -1,5 +1,3 @@
-use petgraph::data::DataMap;
-
 use crate::error::ProcessError;
 use crate::firrtl::ir::Type;
 use crate::firrtl::ir::Type::Unknown;

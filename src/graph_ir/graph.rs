@@ -1,7 +1,6 @@
 use num::BigInt;
 use std::collections::HashMap;
 use std::fmt::Display;
-use std::hash::Hasher;
 
 use crate::firrtl::ir::Type;
 use crate::firrtl::op::PrimOp;

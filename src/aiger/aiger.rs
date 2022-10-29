@@ -1,10 +1,5 @@
 use std::collections::HashMap;
-
-use std::io::Read;
-
 use petgraph::stable_graph::StableDiGraph;
-use petgraph::visit::Walker;
-
 use crate::graph_ir::graph::{EdgeIx, NodeIx, NodeIxDatatype};
 
 pub type SignalIx = usize;
@@ -143,27 +138,27 @@ impl AigerGraphGen for AigerGraph {
     fn from_aiger(aiger_str: String) -> AigerGraph {
         let split_lines: Vec<&str> = aiger_str.split("\n").collect();
         let first_line = split_lines[0].split(" ").collect::<Vec<&str>>();
-        let (M, I, L, O, A) = (
+        let (m, i, l, o, a) = (
             first_line[1].parse::<u64>().unwrap(),
             first_line[2].parse::<u64>().unwrap(),
             first_line[3].parse::<u64>().unwrap(),
             first_line[4].parse::<u64>().unwrap(),
             first_line[5].parse::<u64>().unwrap(),
         );
-        let mut max_node_idx = M as usize + 1;
+        let mut max_node_idx = m as usize + 1;
         fn get_next_idx(max_node_idx: &mut usize) -> usize {
             let ret = *max_node_idx;
             *max_node_idx += 1;
             ret
         }
-        let input_lines = split_lines[1..(I + 1) as usize].to_vec();
-        let latch_lines = split_lines[(I + 1) as usize..(I + L + 1) as usize].to_vec();
-        let output_lines = split_lines[(I + L + 1) as usize..(I + L + O + 1) as usize].to_vec();
+        let input_lines = split_lines[1..(i + 1) as usize].to_vec();
+        let latch_lines = split_lines[(i + 1) as usize..(i + l + 1) as usize].to_vec();
+        let output_lines = split_lines[(i + l + 1) as usize..(i + l + o + 1) as usize].to_vec();
         let and_lines =
-            split_lines[(I + L + O + 1) as usize..(I + L + O + A + 1) as usize].to_vec();
+            split_lines[(i + l + o + 1) as usize..(i + l + o + a + 1) as usize].to_vec();
 
         let mut g = AigerGraph::new();
-        g.config = (M, I, L, O, A);
+        g.config = (m, i, l, o, a);
         // add all nodes first, then connections
         // add input nodes
         for i in input_lines {

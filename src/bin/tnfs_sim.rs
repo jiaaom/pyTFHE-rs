@@ -1,6 +1,5 @@
-use clap::{arg, Parser};
+use clap::{Parser};
 use std::fs;
-use std::process::exit;
 use std::time::Instant;
 use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
 use tnfs::simulate::aig_sim::aig_simulate;
