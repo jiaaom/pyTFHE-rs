@@ -8,11 +8,16 @@ pub enum SignalState<S: Clone + Debug> {
 }
 
 pub trait WithBooleanLogic {
+    fn imm(imm_val: bool) -> Self;
     fn and(self, other: Self) -> Self;
     fn not(self) -> Self;
 }
 
 impl WithBooleanLogic for SignalState<bool> {
+    fn imm(imm_val: bool) -> Self {
+        SignalState::Known { value: imm_val }
+    }
+
     fn and(self, other: Self) -> Self {
         match (self, other) {
             (SignalState::Known { value: a }, SignalState::Known { value: b }) => {
