@@ -7,6 +7,7 @@ use petgraph::graph::Edge;
 use petgraph::stable_graph::{StableDiGraph, NodeIndex, EdgeIndex};
 use petgraph::visit::Walker;
 use tree_sitter::Node;
+use crate::common::bimap::BiHashMap;
 use crate::graph_ir::graph::{EdgeIx, NodeIx, NodeIxDatatype};
 
 pub type SignalIx = usize;
@@ -64,15 +65,16 @@ impl AigInstruction{
 
 pub type AigerGraphType = StableDiGraph<usize, (), NodeIxDatatype>;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct AigerGraph {
     pub graph: AigerGraphType,
     pub id_map: HashMap<SignalIx, AigInstruction>,
-    pub id_to_node: HashMap<SignalIx, NodeIx>,
-    pub node_to_id: HashMap<NodeIx, SignalIx>,
+    pub id_to_node: BiHashMap<SignalIx, NodeIx>,
+    // pub node_to_id: HashMap<NodeIx, SignalIx>,
     pub config: (u64, u64, u64, u64, u64),
     pub inputs: Vec<SignalIx>,
     pub outputs: Vec<SignalIx>,
+    pub symbols: BiHashMap<SignalIx, String>,
 }
 
 pub trait AigerGraphGen {
@@ -108,8 +110,8 @@ impl AigerGraphGen for AigerGraph {
             inputs: Vec::new(),
             outputs: Vec::new(),
             id_map: HashMap::new(),
-            id_to_node: HashMap::new(),
-            node_to_id: HashMap::new(),
+            id_to_node: BiHashMap::new(),
+            symbols: BiHashMap::new(),
             config: (0, 0, 0, 0, 0)
         }
     }
@@ -119,10 +121,10 @@ impl AigerGraphGen for AigerGraph {
         // check id not exist in map
         assert_eq!(self.id_map.contains_key(&id), false);
         assert_eq!(self.id_to_node.contains_key(&id), false);
-        assert_eq!(self.node_to_id.contains_key(&node), false);
+        assert_eq!(self.id_to_node.contains_key_rev(&node), false);
         self.id_map.insert(id, inst);
         self.id_to_node.insert(id, node);
-        self.node_to_id.insert(node, id);
+        // self.node_to_id.insert(node, id);
         node
     }
 

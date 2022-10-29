@@ -7,3 +7,4 @@ pub mod map;
 pub mod simulate;
 pub mod aiger;
 mod tests;
+pub mod common;

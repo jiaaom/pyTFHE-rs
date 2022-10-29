@@ -43,7 +43,7 @@ where
             for succ in aig.graph.edges_directed(*node, petgraph::Direction::Outgoing) {
                 // println!("succ: {:?}", succ);
                 let succ_node = succ.target();
-                let succ_signal = aig.node_to_id.get(&succ_node).unwrap();
+                let succ_signal = aig.id_to_node.get_rev(&succ_node).unwrap();
                 successors.insert(*succ_signal);
                 let mut not_ready_count = ready_state.get_mut(succ_signal).unwrap();
                 *not_ready_count -= 1;

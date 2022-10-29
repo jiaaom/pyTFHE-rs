@@ -22,10 +22,12 @@ fn main() {
     let aiger = AigerGraph::from_aiger(aig_str);
     println!("Simulating AIGER file {:?}", aiger.config);
     let rand_inputs = generate_random_input(aiger.inputs.clone());
+    println!("Random Inputs: {:?}", rand_inputs);
 
     // start simulate
     let now = Instant::now();
-    aig_simulate(aiger, rand_inputs);
+    let out = aig_simulate(aiger, rand_inputs);
     let elapsed = now.elapsed();
     println!("Elapsed: {:.2?}", elapsed);
+    // println!("Outputs: {:?}", out);
 }
