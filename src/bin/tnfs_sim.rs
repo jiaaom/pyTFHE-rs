@@ -1,8 +1,7 @@
+use clap::{Parser};
 use std::fs;
-use std::process::exit;
 use std::time::Instant;
 use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
-use clap::{arg, Parser};
 use tnfs::simulate::aig_sim::aig_simulate;
 use tnfs::simulate::fuzzing::generate_random_input;
 
@@ -14,11 +13,11 @@ struct Args {
     input: String,
 }
 
-
 fn main() {
     let args = Args::parse();
 
-    let aig_str = fs::read_to_string(args.input.clone()).expect(format!("Unable to read input file {}", args.input).as_str());
+    let aig_str = fs::read_to_string(args.input.clone())
+        .expect(format!("Unable to read input file {}", args.input).as_str());
     let aiger = AigerGraph::from_aiger(aig_str);
     println!("Simulating AIGER file {:?}", aiger.config);
     let rand_inputs = generate_random_input(aiger.inputs.clone());

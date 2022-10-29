@@ -1,14 +1,18 @@
-use std::io::sink;
-use tree_sitter::{Node, Tree};
 use crate::error::TraversalError;
-use crate::firrtl::ir::{Circuit, Module, Statement, Expression, Type, Port, Direction, ID};
-use num::bigint::{BigInt, Sign};
-use crate::firrtl::ir::Expression::{IntLit, Literal, Op, Ref};
-use crate::firrtl::ir::Type::UInt;
+use crate::firrtl::ir::Expression::*;
+use crate::firrtl::ir::Type::*;
+use crate::firrtl::ir::{Circuit, Direction, Expression, Module, Port, Statement, Type, ID};
 use crate::firrtl::op::PrimOp::*;
+use num::bigint::BigInt;
+use tree_sitter::{Node, Tree};
 
 pub fn print_node(base_name: &str, node: Node, source: &[u8]) {
-    println!("{} :{}({})", base_name, node.kind(), node.utf8_text(source).unwrap());
+    println!(
+        "{} :{}({})",
+        base_name,
+        node.kind(),
+        node.utf8_text(source).unwrap()
+    );
 }
 
 pub fn print_all_children(base_name: &str, node: Node, source: &[u8]) {
@@ -22,7 +26,10 @@ pub fn traverse_width(node: Node, source_code: &[u8]) -> Result<u64, TraversalEr
     let width_str = node.utf8_text(source_code).unwrap();
     match width_str.parse::<u64>() {
         Ok(width) => Ok(width),
-        Err(_) => Err(TraversalError::new("Could not parse width".to_string(), node.start_position().row))
+        Err(_) => Err(TraversalError::new(
+            "Could not parse width".to_string(),
+            node.start_position().row,
+        )),
     }
 }
 
@@ -34,10 +41,16 @@ pub fn traverse_dir(node: Node, source_code: &[u8]) -> Result<Direction, Travers
         match dir_str {
             "input" => Ok(Direction::Input),
             "output" => Ok(Direction::Output),
-            _ => Err(TraversalError::new(format!("Expected direction: {}", dir_str), node.start_position().row)),
+            _ => Err(TraversalError::new(
+                format!("Expected direction: {}", dir_str),
+                node.start_position().row,
+            )),
         }
     } else {
-        Err(TraversalError::new(format!("Expected dir, got {}", node_type), node.start_position().row))
+        Err(TraversalError::new(
+            format!("Expected dir, got {}", node_type),
+            node.start_position().row,
+        ))
     }
 }
 
@@ -48,24 +61,33 @@ pub fn traverse_tpe(node: Node, source_code: &[u8]) -> Result<Type, TraversalErr
         let width_val = match node.child(1) {
             Some(width) => {
                 if width.kind() != "<" {
-                    return Err(TraversalError::new(format!("Expected <, got {}", width.kind()), width.start_position().row));
+                    return Err(TraversalError::new(
+                        format!("Expected <, got {}", width.kind()),
+                        width.start_position().row,
+                    ));
                 }
                 let lit = node.child(2).unwrap();
                 let lit_val = traverse_width(lit, source_code)?;
                 Some(lit_val)
             }
-            _ => None
+            _ => None,
         };
         match tpe_str {
-            "Clock" => Ok(Type::Clock),
-            "AsyncReset" => Ok(Type::AsyncReset),
-            "Reset" => Ok(Type::Reset),
-            "UInt" => Ok(Type::UInt(width_val.unwrap())),
-            "SInt" => Ok(Type::SInt(width_val.unwrap())),
-            _ => Err(TraversalError::new(format!("Unexpected tpe: {}", tpe_str), node.start_position().row)),
+            "Clock" => Ok(Clock),
+            "AsyncReset" => Ok(AsyncReset),
+            "Reset" => Ok(Reset),
+            "UInt" => Ok(UInt(width_val.unwrap())),
+            "SInt" => Ok(SInt(width_val.unwrap())),
+            _ => Err(TraversalError::new(
+                format!("Unexpected tpe: {}", tpe_str),
+                node.start_position().row,
+            )),
         }
     } else {
-        Err(TraversalError::new(format!("Expected type, got {}", node_type), node.start_position().row))
+        Err(TraversalError::new(
+            format!("Expected type, got {}", node_type),
+            node.start_position().row,
+        ))
     }
 }
 
@@ -80,7 +102,10 @@ pub fn traverse_port(node: Node, source_code: &[u8]) -> Result<Port, TraversalEr
         let tpe = traverse_tpe(type_node, source_code)?;
         Ok(Port { dir, id, tpe })
     } else {
-        Err(TraversalError::new(format!("Traverse Port: Expected port, got {}", node_type), node.start_position().row))
+        Err(TraversalError::new(
+            format!("Traverse Port: Expected port, got {}", node_type),
+            node.start_position().row,
+        ))
     }
 }
 
@@ -95,7 +120,10 @@ pub fn traverse_id(node: Node, source_code: &[u8]) -> Result<ID, TraversalError>
             let node_child = node.child(0).unwrap();
             traverse_id(node_child, source_code)
         }
-        _ => Err(TraversalError::new(format!("Unexpected node type: {}", node_type), node.start_position().row))
+        _ => Err(TraversalError::new(
+            format!("Unexpected node type: {}", node_type),
+            node.start_position().row,
+        )),
     }
 }
 
@@ -117,55 +145,115 @@ pub fn traverse_expr(node: Node, source_code: &[u8]) -> Result<Expression, Trave
                 let bin_str = &lit_str[1..];
                 BigInt::parse_bytes(bin_str.as_bytes(), 2).unwrap()
             }
-            _ => {
-                BigInt::parse_bytes(lit_str.as_bytes(), 10).unwrap()
-            }
+            _ => BigInt::parse_bytes(lit_str.as_bytes(), 10).unwrap(),
         };
 
-        Ok(Expression::Literal(tpe, lit_val))
+        Ok(Literal(tpe, lit_val))
     }
     fn traverse_ref(node: Node, source_code: &[u8]) -> Result<Expression, TraversalError> {
         let id = traverse_id(node.child(0).unwrap(), source_code)?;
-        Ok(Expression::Ref(id))
+        Ok(Ref(id))
     }
     fn traverse_op(node: Node, source_code: &[u8]) -> Result<Expression, TraversalError> {
         // print_all_children("prim", node, source_code);
         let op = node.child(0).unwrap().utf8_text(source_code).unwrap();
         let mut cursor = node.walk();
-        let exp_nodes = node.children(&mut cursor).filter(|n| (n.kind() == "exp") || (n.kind() == "intLit"));
-        let exps = exp_nodes.map(|n| traverse_expr(n, source_code)).collect::<Result<Vec<Expression>, TraversalError>>()?;
+        let exp_nodes = node
+            .children(&mut cursor)
+            .filter(|n| (n.kind() == "exp") || (n.kind() == "intLit"));
+        let exps = exp_nodes
+            .map(|n| traverse_expr(n, source_code))
+            .collect::<Result<Vec<Expression>, TraversalError>>()?;
         macro_rules! prime_op_bin {
             ($op:ident) => {
-                Ok(Op($op(Box::new(exps[0].clone()), Box::new(exps[1].clone()))))
-            }
+                Ok(Op($op(
+                    Box::new(exps[0].clone()),
+                    Box::new(exps[1].clone()),
+                )))
+            };
         }
         match op {
             // "add" => Ok(Op(Add(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
             "add" => prime_op_bin!(Add),
-            "mul" => Ok(Op(Mul(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "sub" => Ok(Op(Sub(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "div" => Ok(Op(Div(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "rem" => Ok(Op(Rem(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "mul" => Ok(Op(Mul(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            "sub" => Ok(Op(Sub(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            "div" => Ok(Op(Div(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            "rem" => Ok(Op(Rem(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
             "lt" => Ok(Op(Lt(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "leq" => Ok(Op(Leq(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "leq" => Ok(Op(Leq(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
             "gt" => Ok(Op(Gt(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "geq" => Ok(Op(Geq(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "geq" => Ok(Op(Geq(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
             "eq" => Ok(Op(Eq(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "neq" => Ok(Op(Neq(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "pad" => Ok(Op(Pad(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "shl" => Ok(Op(Shl(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "shr" => Ok(Op(Shr(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "and" => Ok(Op(And(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "neq" => Ok(Op(Neq(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            "pad" => Ok(Op(Pad(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            "shl" => Ok(Op(Shl(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            "shr" => Ok(Op(Shr(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            "and" => Ok(Op(And(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
             "or" => Ok(Op(Or(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "xor" => Ok(Op(Xor(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
+            "xor" => Ok(Op(Xor(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
             "not" => Ok(Op(Not(Box::new(exps[0].clone())))),
             "neg" => Ok(Op(Neg(Box::new(exps[0].clone())))),
-            "bits" => Ok(Op(Bits(Box::new(exps[0].clone()), Box::new(exps[1].clone()), Box::new(exps[2].clone())))),
-            "head" => Ok(Op(Head(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "tail" => Ok(Op(Tail(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "dshl" => Ok(Op(Dshl(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            "dshr" => Ok(Op(Dshr(Box::new(exps[0].clone()), Box::new(exps[1].clone())))),
-            _ => Err(TraversalError::new(format!("Not implemented op: {}", op), node.start_position().row))
+            "bits" => Ok(Op(Bits(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+                Box::new(exps[2].clone()),
+            ))),
+            "head" => Ok(Op(Head(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            "tail" => Ok(Op(Tail(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            "dshl" => Ok(Op(Dshl(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            "dshr" => Ok(Op(Dshr(
+                Box::new(exps[0].clone()),
+                Box::new(exps[1].clone()),
+            ))),
+            _ => Err(TraversalError::new(
+                format!("Not implemented op: {}", op),
+                node.start_position().row,
+            )),
         }
     }
     fn traverse_mux(node: Node, source_code: &[u8]) -> Result<Expression, TraversalError> {
@@ -176,9 +264,16 @@ pub fn traverse_expr(node: Node, source_code: &[u8]) -> Result<Expression, Trave
                 let cond = traverse_expr(node.child(2).unwrap(), source_code)?;
                 let tval = traverse_expr(node.child(4).unwrap(), source_code)?;
                 let fval = traverse_expr(node.child(6).unwrap(), source_code)?;
-                Ok(Expression::Mux(Box::new(cond), Box::new(tval), Box::new(fval)))
+                Ok(Expression::Mux(
+                    Box::new(cond),
+                    Box::new(tval),
+                    Box::new(fval),
+                ))
             }
-            _ => Err(TraversalError::new(format!("Unexpected mux type: {}", mux_tpe), node.start_position().row))
+            _ => Err(TraversalError::new(
+                format!("Unexpected mux type: {}", mux_tpe),
+                node.start_position().row,
+            )),
         }
     }
 
@@ -192,50 +287,65 @@ pub fn traverse_expr(node: Node, source_code: &[u8]) -> Result<Expression, Trave
     let child0 = node.child(0).unwrap();
     let child0_type = node.child(0).unwrap().kind();
     match node_type {
-        "exp" => {
-            match child0_type {
-                "litType" => traverse_literal(node, source_code),
-                "id" => traverse_ref(node, source_code),
-                "mux" => traverse_mux(node, source_code),
-                "primop" => traverse_op(node, source_code),
-                _ => Err(TraversalError::new(format!("When traverse_expr: Expect Unexpected node type: {} ({})", child0_type, child0.utf8_text(source_code).unwrap()), node.start_position().row))
-            }
-        }
+        "exp" => match child0_type {
+            "litType" => traverse_literal(node, source_code),
+            "id" => traverse_ref(node, source_code),
+            "mux" => traverse_mux(node, source_code),
+            "primop" => traverse_op(node, source_code),
+            _ => Err(TraversalError::new(
+                format!(
+                    "When traverse_expr: Expect Unexpected node type: {} ({})",
+                    child0_type,
+                    child0.utf8_text(source_code).unwrap()
+                ),
+                node.start_position().row,
+            )),
+        },
         "intLit" => traverse_int_lit(node, source_code),
-        _ =>
-            Err(TraversalError::new(format!("Expected exp, got {}", node_type), node.start_position().row))
+        _ => Err(TraversalError::new(
+            format!("Expected exp, got {}", node_type),
+            node.start_position().row,
+        )),
     }
 }
 
 pub fn traverse_statement(node: Node, source_code: &[u8]) -> Result<Statement, TraversalError> {
     fn traverse_node(node: Node, source_code: &[u8]) -> Result<Statement, TraversalError> {
         let node_node = node.child(0).unwrap();
-        let node_node_node = node_node.child(0).unwrap();
+        let _node_node_node = node_node.child(0).unwrap();
         let node_node_sink = node_node.child(1).unwrap();
-        let node_node_eq = node_node.child(2).unwrap();
+        let _node_node_eq = node_node.child(2).unwrap();
         let node_node_source = node_node.child(3).unwrap();
         let node_node_info = match node_node.child(4) {
             Some(info) => info.utf8_text(source_code).unwrap().to_string(),
-            None => "".to_string()
+            None => "".to_string(),
         };
 
         let sink_id = traverse_id(node_node_sink, source_code)?;
         let source_expr = traverse_expr(node_node_source, source_code)?;
 
-        Ok(Statement::Node { id: sink_id, info: node_node_info, expr: source_expr })
+        Ok(Statement::Node {
+            id: sink_id,
+            info: node_node_info,
+            expr: source_expr,
+        })
     }
 
     fn traverse_connect(node: Node, source_code: &[u8]) -> Result<Statement, TraversalError> {
         let sink_node = node.child(0).unwrap();
         let sink = traverse_id(sink_node, source_code)?;
-        let assign_str = node.child(1).unwrap().utf8_text(source_code).unwrap();
+        let _assign_str = node.child(1).unwrap().utf8_text(source_code).unwrap();
         let expr_node = node.child(2).unwrap();
         let expr = traverse_expr(expr_node, source_code)?;
         let info = match node.child(3) {
             Some(info_node) => info_node.utf8_text(source_code).unwrap().to_string(),
-            _ => "".to_string()
+            _ => "".to_string(),
         };
-        Ok(Statement::Connect { sink, source: expr, info })
+        Ok(Statement::Connect {
+            sink,
+            source: expr,
+            info,
+        })
     }
 
     let node_type = node.kind();
@@ -245,10 +355,16 @@ pub fn traverse_statement(node: Node, source_code: &[u8]) -> Result<Statement, T
         match stmt_node_0.unwrap().kind() {
             "node" => traverse_node(stmt_node, source_code),
             "exp" => traverse_connect(stmt_node, source_code),
-            _ => Err(TraversalError::new(format!("Expected node or exp, got {}", stmt_node_0.unwrap().kind()), stmt_node_0.unwrap().start_position().row)),
+            _ => Err(TraversalError::new(
+                format!("Expected node or exp, got {}", stmt_node_0.unwrap().kind()),
+                stmt_node_0.unwrap().start_position().row,
+            )),
         }
     } else {
-        Err(TraversalError::new(format!("Expected simple_stmt, got {}", node_type), node.start_position().row))
+        Err(TraversalError::new(
+            format!("Expected simple_stmt, got {}", node_type),
+            node.start_position().row,
+        ))
     }
 }
 
@@ -259,9 +375,15 @@ pub fn traverse_module(node: Node, source_code: &[u8]) -> Result<Module, Travers
         let module_name = module_name_node.utf8_text(source_code)?;
         let mut cursor = node.walk();
         let port_nodes = node.children(&mut cursor).filter(|n| n.kind() == "port");
-        let ports = port_nodes.map(|port_node| traverse_port(port_node, source_code)).collect::<Result<Vec<Port>, TraversalError>>()?;
-        let stmt_nodes = node.children(&mut cursor).filter(|n| n.kind() == "simple_stmt");
-        let stmts = stmt_nodes.map(|stmt_node| traverse_statement(stmt_node, source_code)).collect::<Result<Vec<Statement>, TraversalError>>()?;
+        let ports = port_nodes
+            .map(|port_node| traverse_port(port_node, source_code))
+            .collect::<Result<Vec<Port>, TraversalError>>()?;
+        let stmt_nodes = node
+            .children(&mut cursor)
+            .filter(|n| n.kind() == "simple_stmt");
+        let stmts = stmt_nodes
+            .map(|stmt_node| traverse_statement(stmt_node, source_code))
+            .collect::<Result<Vec<Statement>, TraversalError>>()?;
 
         Ok(Module::Module {
             id: module_name.to_string(),
@@ -269,7 +391,10 @@ pub fn traverse_module(node: Node, source_code: &[u8]) -> Result<Module, Travers
             statements: stmts,
         })
     } else {
-        Err(TraversalError::new(format!("Expected module, got {}", node_type), node.start_position().row))
+        Err(TraversalError::new(
+            format!("Expected module, got {}", node_type),
+            node.start_position().row,
+        ))
     }
 }
 
@@ -281,13 +406,18 @@ pub fn traverse_circuit(node: Node, source_code: &[u8]) -> Result<Circuit, Trave
             let circuit_name = circuit_name_node.utf8_text(source_code)?;
             let mut cursor = node.walk();
             let module_nodes = node.children(&mut cursor).skip(3);
-            let modules = module_nodes.map(|node| traverse_module(node, source_code)).collect::<Result<Vec<Module>, TraversalError>>()?;
+            let modules = module_nodes
+                .map(|node| traverse_module(node, source_code))
+                .collect::<Result<Vec<Module>, TraversalError>>()?;
             Ok(Circuit {
                 main: circuit_name.to_string(),
                 modules,
             })
         }
-        _ => Err(TraversalError::new(format!("Unexpected node type: {}", node_type), node.start_position().row)),
+        _ => Err(TraversalError::new(
+            format!("Unexpected node type: {}", node_type),
+            node.start_position().row,
+        )),
     }
 }
 

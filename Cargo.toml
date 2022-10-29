@@ -3,7 +3,7 @@ name = "tnfs"
 version = "0.1.0"
 edition = "2021"
 
-authors = ["Entropy Xu <entropy.xuceyu@gmail.com>"]
+authors = ["Entropy Xu <ceyu.xu@duke.edu>"]
 
 [profile.dev]
 opt-level = 3

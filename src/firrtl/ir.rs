@@ -1,6 +1,6 @@
-use std::fmt::Display;
-use num::bigint::BigInt;
 use crate::firrtl::op::PrimOp;
+use num::bigint::BigInt;
+use std::fmt::Display;
 
 #[derive(Debug)]
 pub enum Direction {
@@ -16,7 +16,7 @@ pub enum Type {
     UInt(u64),
     SInt(u64),
     Const(u64),
-    Unknown
+    Unknown,
 }
 
 impl Type {
@@ -80,7 +80,7 @@ impl Clone for ID {
     fn clone(&self) -> Self {
         match self {
             ID::FieldID(a, b) => ID::FieldID(a.clone(), b.clone()),
-            ID::ID(a) => ID::ID(a.clone())
+            ID::ID(a) => ID::ID(a.clone()),
         }
     }
 }
@@ -109,8 +109,16 @@ impl Clone for Expression {
 
 #[derive(Debug)]
 pub enum Statement {
-    Connect { sink: ID, source: Expression, info: String },
-    Node { id: ID, expr: Expression, info: String },
+    Connect {
+        sink: ID,
+        source: Expression,
+        info: String,
+    },
+    Node {
+        id: ID,
+        expr: Expression,
+        info: String,
+    },
 }
 
 #[derive(Debug)]
@@ -122,8 +130,15 @@ pub struct Port {
 
 #[derive(Debug)]
 pub enum Module {
-    Module { id: String, ports: Vec<Port>, statements: Vec<Statement> },
-    ExtModule { id: String, ports: Vec<Port> },
+    Module {
+        id: String,
+        ports: Vec<Port>,
+        statements: Vec<Statement>,
+    },
+    ExtModule {
+        id: String,
+        ports: Vec<Port>,
+    },
 }
 
 impl Module {

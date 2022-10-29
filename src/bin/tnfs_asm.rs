@@ -1,12 +1,12 @@
 mod tnfs_sim;
 
-use std::fs;
-use std::io::Write;
 use clap::Parser;
-use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
-use std::io::prelude::*;
-use flate2::Compression;
 use flate2::write::GzEncoder;
+use flate2::Compression;
+use std::fs;
+use std::io::prelude::*;
+use std::io::Write;
+use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
 
 /// TNFS Assembler that turns an Aiger file into a TNFS binary
 #[derive(Parser, Debug)]
@@ -30,7 +30,8 @@ struct Args {
 fn main() {
     let args = Args::parse();
 
-    let aig_str = fs::read_to_string(args.input.clone()).expect(format!("Unable to read input file {}", args.input).as_str());
+    let aig_str = fs::read_to_string(args.input.clone())
+        .expect(format!("Unable to read input file {}", args.input).as_str());
     let aiger = AigerGraph::from_aiger(aig_str);
     let bin = aiger.to_bin();
 
@@ -39,8 +40,10 @@ fn main() {
         let bin_raw: &[u8] = &bin;
         e.write_all(bin_raw).unwrap();
         let compressed = e.finish().unwrap();
-        std::fs::write(args.output.clone(), compressed).expect(format!("Unable to create file {}.zlib", args.output).as_str());
+        std::fs::write(args.output.clone(), compressed)
+            .expect(format!("Unable to create file {}.zlib", args.output).as_str());
     } else {
-        std::fs::write(args.output.clone(), bin).expect(format!("Unable to create file {}", args.output).as_str());
+        std::fs::write(args.output.clone(), bin)
+            .expect(format!("Unable to create file {}", args.output).as_str());
     }
 }

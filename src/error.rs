@@ -1,4 +1,3 @@
-use std::convert::Infallible;
 use std::fmt::Display;
 use std::str::Utf8Error;
 
@@ -26,7 +25,7 @@ impl From<Utf8Error> for TraversalError {
 
 #[derive(Debug)]
 pub struct TranslateError {
-    message: String
+    message: String,
 }
 
 impl TranslateError {
@@ -48,7 +47,7 @@ impl Display for TranslateError {
 #[derive(Debug)]
 pub struct ProcessError {
     message: String,
-    signal: String
+    signal: String,
 }
 
 impl ProcessError {
@@ -61,7 +60,6 @@ impl ProcessError {
     }
 }
 
-
 impl Display for ProcessError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}: {}", self.message, self.signal)
@@ -71,7 +69,7 @@ impl Display for ProcessError {
 #[derive(Debug)]
 pub struct MapError {
     message: String,
-    signal: String
+    signal: String,
 }
 
 impl MapError {
@@ -81,5 +79,9 @@ impl MapError {
 
     pub fn fmt(&self) -> String {
         format!("{}: {}", self.message, self.signal)
+    }
+
+    pub fn message(&self) -> String {
+        self.message.clone()
     }
 }

@@ -1,9 +1,8 @@
-use std::ops;
-use num::BigInt;
 use crate::firrtl::ir::Type;
 use crate::firrtl::op::PrimOp;
-use crate::graph_ir::graph::{GraphIR, GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
-use crate::graph_ir::graph::GraphIRNodeType::{Constant, Wire};
+use crate::graph_ir::graph::GraphIRNodeType::Constant;
+use crate::graph_ir::graph::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
+use num::BigInt;
 
 pub trait GateGen {
     fn not(&mut self, node: NodeIx) -> NodeIx;

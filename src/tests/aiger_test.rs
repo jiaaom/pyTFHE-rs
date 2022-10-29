@@ -1,6 +1,3 @@
-use std::fs;
-use crate::aiger::aiger::{*};
-
 #[test]
 fn test_aiger() {
     // read from add.aig to string

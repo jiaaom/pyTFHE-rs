@@ -1,14 +1,12 @@
+use num::BigInt;
 use std::collections::HashMap;
 use std::fmt::Display;
-use std::hash::{Hash, Hasher};
-use num::BigInt;
-use petgraph::Directed;
-use petgraph::graph::{DiGraph, EdgeIndex, NodeIndex};
-use crate::firrtl::ir::{Type};
+
+use crate::firrtl::ir::Type;
 use crate::firrtl::op::PrimOp;
-use petgraph::graphmap::{DiGraphMap, NodeTrait};
-use petgraph::Graph;
-use petgraph::stable_graph::{StableDiGraph, StableGraph};
+use petgraph::graph::{EdgeIndex, NodeIndex};
+
+use petgraph::stable_graph::StableDiGraph;
 
 #[derive(Debug)]
 pub enum GraphIRNodeType {
@@ -38,7 +36,6 @@ impl Display for GraphIRNodeType {
         }
     }
 }
-
 
 impl Clone for GraphIRNodeType {
     fn clone(&self) -> Self {
@@ -97,7 +94,8 @@ impl Display for GraphIRNode {
             Type::SInt(i) => write!(f, "SInt<{}>\n", i),
             Type::Const(i) => write!(f, "Const<{}>\n", i),
             Type::Unknown => write!(f, "Unknown\n"),
-        }.expect("Internal Error: Failed to write to file");
+        }
+        .expect("Internal Error: Failed to write to file");
         match &self.node_type {
             GraphIRNodeType::Input => write!(f, "input {}", self.id),
             GraphIRNodeType::Output => write!(f, "output {}", self.id),
@@ -105,8 +103,8 @@ impl Display for GraphIRNode {
             GraphIRNodeType::Constant(i) => write!(f, "constant {}", i),
             GraphIRNodeType::Register => write!(f, "reg {}", self.id),
             GraphIRNodeType::Op(op) => write!(f, "{}", op),
-            GraphIRNodeType::Scatter(bits) => write!(f, "scatter {}", self.id),
-            GraphIRNodeType::Gather(bits) => write!(f, "gather {}", self.id),
+            GraphIRNodeType::Scatter(_bits) => write!(f, "scatter {}", self.id),
+            GraphIRNodeType::Gather(_bits) => write!(f, "gather {}", self.id),
         }
     }
 }
@@ -158,7 +156,10 @@ impl ModuleGraph {
     }
 
     pub fn update_successors_reference(&mut self, id: NodeIx, old_ref: NodeIx, new_ref: NodeIx) {
-        let successors = self.graph.neighbors_directed(id, petgraph::Outgoing).collect::<Vec<NodeIx>>();
+        let successors = self
+            .graph
+            .neighbors_directed(id, petgraph::Outgoing)
+            .collect::<Vec<NodeIx>>();
         for succ in successors {
             let succ_node = self.graph.node_weight_mut(succ).unwrap();
             match &mut succ_node.node_type {
@@ -168,10 +169,10 @@ impl ModuleGraph {
                     op.update_reference(old_ref, new_ref);
                     // println!("New: {:?}", op);
                 }
-                GraphIRNodeType::Scatter(bits) => {
+                GraphIRNodeType::Scatter(_bits) => {
                     todo!()
                 }
-                GraphIRNodeType::Gather(bits) => {
+                GraphIRNodeType::Gather(_bits) => {
                     todo!()
                 }
                 _ => (),
