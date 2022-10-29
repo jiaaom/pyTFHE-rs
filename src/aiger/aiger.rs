@@ -1,14 +1,7 @@
-use std::collections::HashMap;
-
-use std::io::Read;
-
-
-use petgraph::stable_graph::{StableDiGraph};
-use petgraph::visit::Walker;
-
 use crate::common::bimap::BiHashMap;
 use crate::graph_ir::graph::{EdgeIx, NodeIx, NodeIxDatatype};
-
+use petgraph::stable_graph::StableDiGraph;
+use std::collections::HashMap;
 pub type SignalIx = usize;
 
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Copy, Clone)]
@@ -111,7 +104,7 @@ impl AigerGraphGen for AigerGraph {
             id_map: HashMap::new(),
             id_to_node: BiHashMap::new(),
             symbols: BiHashMap::new(),
-            config: (0, 0, 0, 0, 0)
+            config: (0, 0, 0, 0, 0),
         }
     }
 

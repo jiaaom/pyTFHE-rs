@@ -1,19 +1,19 @@
-use crate::firrtl::traverse::{traverse, traverse_circuit};
-use crate::graph_ir::check::weakly_connected_components;
+use crate::firrtl::traverse::{traverse};
+
 use crate::graph_ir::infer_type::infer_type;
 use crate::graph_ir::translate::translate_circuit;
 use crate::map::connection_map::{connection_map, remove_wires};
 use crate::map::op_map::op_map;
 use crate::map::wire_map::wire_map;
 use petgraph::dot::{Config, Dot};
-use petgraph::graph::NodeIndex;
-use std::any::Any;
-use std::collections::HashSet;
+
+
+
 use std::fs;
 use std::fs::File;
 use std::io::Write;
-use std::process::exit;
-use tree_sitter::{Language, Node, Parser, Tree};
+
+
 
 #[test]
 fn test_map() {
