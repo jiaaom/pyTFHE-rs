@@ -1,9 +1,11 @@
-use std::collections::HashSet;
-use petgraph::{Directed, Graph, Undirected};
 use petgraph::graph::{NodeIndex, UnGraph};
 use petgraph::visit::Dfs;
+use petgraph::{Directed, Graph};
+use std::collections::HashSet;
 
-pub fn weakly_connected_components<N: Clone, E: Clone>(g: Graph<N, E, Directed>) -> Vec<HashSet<NodeIndex>> {
+pub fn weakly_connected_components<N: Clone, E: Clone>(
+    g: Graph<N, E, Directed>,
+) -> Vec<HashSet<NodeIndex>> {
     let g = g.clone();
     let mut ug: UnGraph<N, E> = UnGraph::new_undirected();
     // convert to undirected graph
@@ -15,7 +17,10 @@ pub fn weakly_connected_components<N: Clone, E: Clone>(g: Graph<N, E, Directed>)
         ug.add_edge(src, dst, g.edge_weight(e).unwrap().clone());
     }
 
-    fn component_from_node<N: Clone, E: Clone>(g: &UnGraph<N, E>, n: NodeIndex) -> HashSet<petgraph::graph::NodeIndex> {
+    fn component_from_node<N: Clone, E: Clone>(
+        g: &UnGraph<N, E>,
+        n: NodeIndex,
+    ) -> HashSet<petgraph::graph::NodeIndex> {
         let mut visited = HashSet::new();
         let mut dfs = Dfs::new(&g, n);
         while let Some(nx) = dfs.next(&g) {

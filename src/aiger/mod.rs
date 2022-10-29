@@ -1,3 +1,2 @@
-pub mod aiger;
 pub mod aig_map;
-
+pub mod aiger;

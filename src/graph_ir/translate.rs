@@ -1,18 +1,18 @@
-use std::collections::hash_map::Entry;
-use std::collections::HashMap;
-use std::iter::Map;
-use num::{BigInt, Signed, ToPrimitive};
-use petgraph::graph::{node_index, NodeIndex};
-use crate::firrtl::ir::{Circuit, Expression, ID, Module, Port, Statement};
-use crate::firrtl::ir::Module::ExtModule;
-use crate::graph_ir::graph::{GraphIR, GraphIRNode, GraphIRNodeType, ModuleGraph, Namespace, NodeIx};
-use uuid::Uuid;
+use num::ToPrimitive;
+
 use crate::error::TranslateError;
 use crate::firrtl::ir::Expression::Ref;
+use crate::firrtl::ir::Module::ExtModule;
+use crate::firrtl::ir::Type::*;
+use crate::firrtl::ir::{Circuit, Expression, Module, Statement, ID};
 use crate::firrtl::op::PrimOp;
-use crate::firrtl::ir::Type::{*};
+use crate::graph_ir::graph::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
+use uuid::Uuid;
 
-pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Result<NodeIx, TranslateError> {
+pub fn translate_op(
+    mod_g: &mut ModuleGraph,
+    op: PrimOp<Box<Expression>>,
+) -> Result<NodeIx, TranslateError> {
     match op {
         PrimOp::Add(a, b) => {
             let a = translate_expr(mod_g, *a)?;
@@ -248,7 +248,7 @@ pub fn translate_op(mod_g: &mut ModuleGraph, op: PrimOp<Box<Expression>>) -> Res
             mod_g.add_edge(b, n);
             Ok(n)
         }
-        _ => Err(TranslateError::new(format!("Unsupported op: {:?}", op)))
+        _ => Err(TranslateError::new(format!("Unsupported op: {:?}", op))),
     }
 }
 
@@ -264,13 +264,25 @@ pub fn translate_new_id(mod_g: &mut ModuleGraph, id: ID) -> Result<NodeIx, Trans
     Ok(n)
 }
 
-pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result<NodeIx, TranslateError> {
+pub fn translate_expr(
+    mod_g: &mut ModuleGraph,
+    expression: Expression,
+) -> Result<NodeIx, TranslateError> {
     match expression {
         Expression::Ref(id) => {
             let id_str = id.to_string();
             match mod_g.namespace.get(&*id_str) {
                 Some(node_index) => Ok(*node_index),
-                None => Err(TranslateError::new(format!("Unknown id: {}, \n namespace: {}", id_str, mod_g.namespace.keys().map(|s| s.to_string()).collect::<Vec<String>>().join(", "))))
+                None => Err(TranslateError::new(format!(
+                    "Unknown id: {}, \n namespace: {}",
+                    id_str,
+                    mod_g
+                        .namespace
+                        .keys()
+                        .map(|s| s.to_string())
+                        .collect::<Vec<String>>()
+                        .join(", ")
+                ))),
             }
         }
         Expression::Literal(t, i) => {
@@ -292,9 +304,7 @@ pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result
             };
             Ok(mod_g.add_node(node))
         }
-        Expression::Op(op) => {
-            Ok(translate_op(mod_g, op)?)
-        }
+        Expression::Op(op) => Ok(translate_op(mod_g, op)?),
         Expression::Mux(cond, t, f) => {
             let cond = translate_expr(mod_g, *cond)?;
             let t = translate_expr(mod_g, *t)?;
@@ -315,14 +325,21 @@ pub fn translate_expr(mod_g: &mut ModuleGraph, expression: Expression) -> Result
     }
 }
 
-pub fn translate_statement(mod_g: &mut ModuleGraph, statement: Statement) -> Result<(), TranslateError> {
+pub fn translate_statement(
+    mod_g: &mut ModuleGraph,
+    statement: Statement,
+) -> Result<(), TranslateError> {
     match statement {
-        Statement::Connect { sink, source, info } => {
+        Statement::Connect {
+            sink,
+            source,
+            info: _,
+        } => {
             let id_node = translate_expr(mod_g, Ref(sink))?;
             let expr_node = translate_expr(mod_g, source)?;
             mod_g.add_edge(expr_node, id_node);
         }
-        Statement::Node { id, expr, info } => {
+        Statement::Node { id, expr, info: _ } => {
             let id_node = translate_new_id(mod_g, id)?;
             let expr_node = translate_expr(mod_g, expr)?;
             mod_g.add_edge(expr_node, id_node);
@@ -337,8 +354,12 @@ pub fn translate_module(module: Module) -> Result<ModuleGraph, TranslateError> {
             let port_node = GraphIRNode {
                 id: port.id.clone(),
                 node_type: match port.dir {
-                    crate::firrtl::ir::Direction::Input => crate::graph_ir::graph::GraphIRNodeType::Input,
-                    crate::firrtl::ir::Direction::Output => crate::graph_ir::graph::GraphIRNodeType::Output,
+                    crate::firrtl::ir::Direction::Input => {
+                        crate::graph_ir::graph::GraphIRNodeType::Input
+                    }
+                    crate::firrtl::ir::Direction::Output => {
+                        crate::graph_ir::graph::GraphIRNodeType::Output
+                    }
                 },
                 tpe: port.tpe.clone(),
             };

@@ -1,12 +1,10 @@
-use std::cmp::Ordering;
 use std::collections::HashMap;
-use std::hash::Hash;
+
 use std::io::Read;
-use petgraph::Graph;
-use petgraph::graph::Edge;
-use petgraph::stable_graph::{StableDiGraph, NodeIndex, EdgeIndex};
+
+use petgraph::stable_graph::StableDiGraph;
 use petgraph::visit::Walker;
-use tree_sitter::Node;
+
 use crate::graph_ir::graph::{EdgeIx, NodeIx, NodeIxDatatype};
 
 pub type SignalIx = usize;
@@ -37,7 +35,7 @@ pub enum AigInstruction {
     And(SignalSource, SignalSource),
 }
 
-impl AigInstruction{
+impl AigInstruction {
     pub fn to_bin(&self) -> Vec<u8> {
         match self {
             AigInstruction::Header => 0_usize.to_be_bytes().to_vec().repeat(2),
@@ -110,7 +108,7 @@ impl AigerGraphGen for AigerGraph {
             id_map: HashMap::new(),
             id_to_node: HashMap::new(),
             node_to_id: HashMap::new(),
-            config: (0, 0, 0, 0, 0)
+            config: (0, 0, 0, 0, 0),
         }
     }
 
@@ -161,7 +159,8 @@ impl AigerGraphGen for AigerGraph {
         let input_lines = split_lines[1..(I + 1) as usize].to_vec();
         let latch_lines = split_lines[(I + 1) as usize..(I + L + 1) as usize].to_vec();
         let output_lines = split_lines[(I + L + 1) as usize..(I + L + O + 1) as usize].to_vec();
-        let and_lines = split_lines[(I + L + O + 1) as usize..(I + L + O + A + 1) as usize].to_vec();
+        let and_lines =
+            split_lines[(I + L + O + 1) as usize..(I + L + O + A + 1) as usize].to_vec();
 
         let mut g = AigerGraph::new();
         g.config = (M, I, L, O, A);
@@ -174,57 +173,78 @@ impl AigerGraphGen for AigerGraph {
             g.add_node(idx as usize, AigInstruction::Input);
         }
         // add latch nodes
-        let latch_nodes: Vec<NodeIx> = latch_lines.iter().map(|i| {
-            let splited = i.split(" ").collect::<Vec<&str>>();
-            let (to, from) = (
-                splited[0].parse::<u64>().unwrap(),
-                splited[1].parse::<u64>().unwrap(),
-            );
-            let (from_idx, from_ivt) = AigerGraph::parse_idx_ivt(from);
-            let (to_idx, to_ivt) = AigerGraph::parse_idx_ivt(to);
-            assert_eq!(to_ivt, false);
-            g.add_node(to_idx as usize, AigInstruction::Latch(SignalSource {
-                idx: from_idx as usize,
-                invert: from_ivt,
-            }))
-        }).collect();
+        let latch_nodes: Vec<NodeIx> = latch_lines
+            .iter()
+            .map(|i| {
+                let splited = i.split(" ").collect::<Vec<&str>>();
+                let (to, from) = (
+                    splited[0].parse::<u64>().unwrap(),
+                    splited[1].parse::<u64>().unwrap(),
+                );
+                let (from_idx, from_ivt) = AigerGraph::parse_idx_ivt(from);
+                let (to_idx, to_ivt) = AigerGraph::parse_idx_ivt(to);
+                assert_eq!(to_ivt, false);
+                g.add_node(
+                    to_idx as usize,
+                    AigInstruction::Latch(SignalSource {
+                        idx: from_idx as usize,
+                        invert: from_ivt,
+                    }),
+                )
+            })
+            .collect();
         // add and nodes
-        let and_nodes: Vec<NodeIx> = and_lines.iter().map(|i| {
-            let splited = i.split(" ").collect::<Vec<&str>>();
-            let (to, from1, from2) = (
-                splited[0].parse::<u64>().unwrap(),
-                splited[1].parse::<u64>().unwrap(),
-                splited[2].parse::<u64>().unwrap(),
-            );
-            let (from1_idx, from1_ivt) = AigerGraph::parse_idx_ivt(from1);
-            let (from2_idx, from2_ivt) = AigerGraph::parse_idx_ivt(from2);
-            let (to_idx, to_ivt) = AigerGraph::parse_idx_ivt(to);
-            assert_eq!(to_ivt, false);
-            g.add_node(to_idx as usize, AigInstruction::And(
-                SignalSource {
-                    idx: from1_idx as usize,
-                    invert: from1_ivt,
-                },
-                SignalSource {
-                    idx: from2_idx as usize,
-                    invert: from2_ivt,
-                },
-            ))
-        }).collect();
+        let and_nodes: Vec<NodeIx> = and_lines
+            .iter()
+            .map(|i| {
+                let splited = i.split(" ").collect::<Vec<&str>>();
+                let (to, from1, from2) = (
+                    splited[0].parse::<u64>().unwrap(),
+                    splited[1].parse::<u64>().unwrap(),
+                    splited[2].parse::<u64>().unwrap(),
+                );
+                let (from1_idx, from1_ivt) = AigerGraph::parse_idx_ivt(from1);
+                let (from2_idx, from2_ivt) = AigerGraph::parse_idx_ivt(from2);
+                let (to_idx, to_ivt) = AigerGraph::parse_idx_ivt(to);
+                assert_eq!(to_ivt, false);
+                g.add_node(
+                    to_idx as usize,
+                    AigInstruction::And(
+                        SignalSource {
+                            idx: from1_idx as usize,
+                            invert: from1_ivt,
+                        },
+                        SignalSource {
+                            idx: from2_idx as usize,
+                            invert: from2_ivt,
+                        },
+                    ),
+                )
+            })
+            .collect();
 
         // add output nodes
-        let output_nodes = output_lines.iter().map(|i| {
-            let (idx, ivt) = AigerGraph::parse_idx_ivt(i.parse::<u64>().unwrap());
-            let out_idx = get_next_idx(&mut max_node_idx);
-            g.outputs.push(out_idx as SignalIx);
-            g.add_node(out_idx as usize, AigInstruction::Output(SignalSource {
-                idx: idx as usize,
-                invert: ivt,
-            }))
-        }).collect::<Vec<NodeIx>>();
+        let output_nodes = output_lines
+            .iter()
+            .map(|i| {
+                let (idx, ivt) = AigerGraph::parse_idx_ivt(i.parse::<u64>().unwrap());
+                let out_idx = get_next_idx(&mut max_node_idx);
+                g.outputs.push(out_idx as SignalIx);
+                g.add_node(
+                    out_idx as usize,
+                    AigInstruction::Output(SignalSource {
+                        idx: idx as usize,
+                        invert: ivt,
+                    }),
+                )
+            })
+            .collect::<Vec<NodeIx>>();
 
         // chain and_nodes, latch_nodes, output_nodes
-        let all_nodes = and_nodes.iter().chain(latch_nodes.iter()).chain(output_nodes.iter());
+        let all_nodes = and_nodes
+            .iter()
+            .chain(latch_nodes.iter())
+            .chain(output_nodes.iter());
         // add edges
         for x in all_nodes {
             let node = g.graph.node_weight(*x).unwrap();
@@ -266,7 +286,7 @@ impl AigerGraphGen for AigerGraph {
         ret
     }
 
-    fn from_bin(bin: Vec<u8>) -> AigerGraph {
+    fn from_bin(_bin: Vec<u8>) -> AigerGraph {
         todo!()
     }
 
@@ -277,7 +297,7 @@ impl AigerGraphGen for AigerGraph {
         // instructions.sort();
         let mut instructions = Vec::new();
         let max_node_idx = self.graph.node_count();
-        for i in 1..max_node_idx+1 {
+        for i in 1..max_node_idx + 1 {
             let inst = self.id_map.get(&(i as usize)).unwrap();
             // match inst {
             //     AigInstruction::Output(_) => println!("output"),
@@ -291,7 +311,7 @@ impl AigerGraphGen for AigerGraph {
         instructions
     }
 
-    fn from_asm(asm: Vec<AigInstruction>) -> AigerGraph {
+    fn from_asm(_asm: Vec<AigInstruction>) -> AigerGraph {
         todo!()
     }
 }

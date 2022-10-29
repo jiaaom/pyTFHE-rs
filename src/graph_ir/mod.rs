@@ -1,4 +1,4 @@
-pub mod translate;
+pub mod check;
 pub mod graph;
 pub mod infer_type;
-pub mod check;
+pub mod translate;
