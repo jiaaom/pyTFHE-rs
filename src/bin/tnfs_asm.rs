@@ -4,7 +4,7 @@ use clap::Parser;
 use flate2::write::GzEncoder;
 use flate2::Compression;
 use std::fs;
-use std::io::prelude::*;
+
 use std::io::Write;
 use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
 

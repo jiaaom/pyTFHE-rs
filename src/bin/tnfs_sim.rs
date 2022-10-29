@@ -25,7 +25,7 @@ fn main() {
 
     // start simulate
     let now = Instant::now();
-    let out = aig_simulate(aiger, rand_inputs);
+    let _out = aig_simulate(aiger, rand_inputs);
     let elapsed = now.elapsed();
     println!("Elapsed: {:.2?}", elapsed);
     // println!("Outputs: {:?}", out);
