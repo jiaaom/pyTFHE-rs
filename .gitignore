@@ -2,3 +2,5 @@
 *.dot
 Cargo.lock
 .idea/
+tree-sitter-firrtl
+test_files/
