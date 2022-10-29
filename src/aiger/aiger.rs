@@ -1,11 +1,11 @@
 use std::collections::HashMap;
-use std::hash::Hash;
+
 use std::io::Read;
-use petgraph::Graph;
-use petgraph::graph::Edge;
-use petgraph::stable_graph::{StableDiGraph, NodeIndex, EdgeIndex};
+
+
+use petgraph::stable_graph::{StableDiGraph};
 use petgraph::visit::Walker;
-use tree_sitter::Node;
+
 use crate::common::bimap::BiHashMap;
 use crate::graph_ir::graph::{EdgeIx, NodeIx, NodeIxDatatype};
 
