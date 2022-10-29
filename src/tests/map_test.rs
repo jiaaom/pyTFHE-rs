@@ -1,4 +1,4 @@
-use crate::firrtl::traverse::{traverse};
+use crate::firrtl::traverse::traverse;
 
 use crate::graph_ir::infer_type::infer_type;
 use crate::graph_ir::translate::translate_circuit;
@@ -6,14 +6,9 @@ use crate::map::connection_map::{connection_map, remove_wires};
 use crate::map::op_map::op_map;
 use crate::map::wire_map::wire_map;
 use petgraph::dot::{Config, Dot};
-
-
-
 use std::fs;
 use std::fs::File;
 use std::io::Write;
-
-
 
 #[test]
 fn test_map() {

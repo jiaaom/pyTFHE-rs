@@ -87,13 +87,13 @@ impl Display for GraphIREdge {
 impl Display for GraphIRNode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self.tpe {
-            Type::Clock => write!(f, "Clock\n"),
-            Type::AsyncReset => write!(f, "AsyncReset\n"),
-            Type::Reset => write!(f, "Reset\n"),
-            Type::UInt(i) => write!(f, "UInt<{}>\n", i),
-            Type::SInt(i) => write!(f, "SInt<{}>\n", i),
-            Type::Const(i) => write!(f, "Const<{}>\n", i),
-            Type::Unknown => write!(f, "Unknown\n"),
+            Type::Clock => writeln!(f, "Clock"),
+            Type::AsyncReset => writeln!(f, "AsyncReset"),
+            Type::Reset => writeln!(f, "Reset"),
+            Type::UInt(i) => writeln!(f, "UInt<{}>", i),
+            Type::SInt(i) => writeln!(f, "SInt<{}>", i),
+            Type::Const(i) => writeln!(f, "Const<{}>", i),
+            Type::Unknown => writeln!(f, "Unknown"),
         }
         .expect("Internal Error: Failed to write to file");
         match &self.node_type {

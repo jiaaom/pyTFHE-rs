@@ -16,19 +16,19 @@ where
     let mut state: HashMap<SignalIx, SignalState<S>> = HashMap::new();
     let mut ready_state: HashMap<SignalIx, u8> = HashMap::new();
     for signal in aig.id_map.keys() {
-        state.insert(signal.clone(), SignalState::Unknown);
+        state.insert(*signal, SignalState::Unknown);
         match aig.id_map.get(signal) {
             Some(AigInstruction::Input) => {
-                ready_state.insert(signal.clone(), 0);
+                ready_state.insert(*signal, 0);
             }
             Some(AigInstruction::Latch(_)) => {
-                ready_state.insert(signal.clone(), 0);
+                ready_state.insert(*signal, 0);
             }
             Some(AigInstruction::And(_, _)) => {
-                ready_state.insert(signal.clone(), 2);
+                ready_state.insert(*signal, 2);
             }
             Some(AigInstruction::Output(_)) => {
-                ready_state.insert(signal.clone(), 1);
+                ready_state.insert(*signal, 1);
             }
             _ => panic!("Invalid AIG instruction"),
         };
@@ -76,7 +76,7 @@ where
     while !to_compute.is_empty() {
         for signal in &to_compute {
             counter += 1;
-            let asm = aig.id_map.get(&signal).unwrap();
+            let asm = aig.id_map.get(signal).unwrap();
             match asm {
                 AigInstruction::And(a, _b) => {
                     // println!("{} <- a: {:?}, b: {:?}", signal, a.idx.clone(), b.idx.clone());

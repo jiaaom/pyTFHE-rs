@@ -1,4 +1,4 @@
-use clap::{Parser};
+use clap::Parser;
 use std::fs;
 use std::time::Instant;
 use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
@@ -21,7 +21,7 @@ fn main() {
     let aiger = AigerGraph::from_aiger(aig_str);
     println!("Simulating AIGER file {:?}", aiger.config);
     let rand_inputs = generate_random_input(aiger.inputs.clone());
-    println!("Random Inputs: {:?}", rand_inputs);
+    // println!("Random Inputs: {:?}", rand_inputs);
 
     // start simulate
     let now = Instant::now();
