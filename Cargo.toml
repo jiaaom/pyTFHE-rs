@@ -27,3 +27,14 @@ tree-sitter-firrtl = {path = "tree-sitter-firrtl"}
 clap = {version="4.0.18", features=["derive"]}
 flate2 = "1.0.24"
 rand = "0.8.5"
+pyo3 = { version = "0.17.2", features = ["extension-module"] }
+
+### For PyO3
+[lib]
+### The name of the native library. This is the name which will be used in Python to import the
+### library (i.e. `import string_sum`). If you change this, you must also change the name of the
+### `#[pymodule]` in `src/lib.rs`.
+name = "tnfs"
+#
+## "cdylib" is necessary to produce a shared library for Python to import from.
+crate-type = ["rlib", "cdylib"]
