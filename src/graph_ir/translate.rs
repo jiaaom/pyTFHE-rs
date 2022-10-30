@@ -255,7 +255,7 @@ pub fn translate_op(
 pub fn translate_new_id(mod_g: &mut ModuleGraph, id: ID) -> Result<NodeIx, TranslateError> {
     let id_str = id.to_string();
     let node = GraphIRNode {
-        id: id_str.clone(),
+        id: id_str,
         node_type: GraphIRNodeType::Wire,
         tpe: Unknown,
     };
@@ -269,7 +269,7 @@ pub fn translate_expr(
     expression: Expression,
 ) -> Result<NodeIx, TranslateError> {
     match expression {
-        Expression::Ref(id) => {
+        Ref(id) => {
             let id_str = id.to_string();
             match mod_g.namespace.get(&*id_str) {
                 Some(node_index) => Ok(*node_index),
@@ -289,7 +289,7 @@ pub fn translate_expr(
             let uuid_str = Uuid::new_v4().to_string();
             let node = GraphIRNode {
                 id: uuid_str,
-                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(i),
+                node_type: GraphIRNodeType::Constant(i),
                 tpe: t,
             };
             Ok(mod_g.add_node(node))
@@ -299,7 +299,7 @@ pub fn translate_expr(
             let uuid_str = Uuid::new_v4().to_string();
             let node = GraphIRNode {
                 id: uuid_str,
-                node_type: crate::graph_ir::graph::GraphIRNodeType::Constant(i),
+                node_type: GraphIRNodeType::Constant(i),
                 tpe,
             };
             Ok(mod_g.add_node(node))
@@ -354,9 +354,7 @@ pub fn translate_module(module: Module) -> Result<ModuleGraph, TranslateError> {
             let port_node = GraphIRNode {
                 id: port.id.clone(),
                 node_type: match port.dir {
-                    crate::firrtl::ir::Direction::Input => {
-                        crate::graph_ir::graph::GraphIRNodeType::Input
-                    }
+                    crate::firrtl::ir::Direction::Input => GraphIRNodeType::Input,
                     crate::firrtl::ir::Direction::Output => {
                         crate::graph_ir::graph::GraphIRNodeType::Output
                     }

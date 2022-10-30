@@ -17,7 +17,7 @@ pub fn remove_wires(mod_g: &mut ModuleGraph) {
         .into_iter()
         .filter_map(|n| {
             let node = mod_g.graph.node_weight(n).unwrap().clone();
-            match node.clone().node_type {
+            match node.node_type {
                 GraphIRNodeType::Wire => {
                     let pred_nodes: Vec<NodeIx> = mod_g
                         .graph
@@ -49,7 +49,6 @@ pub fn remove_wires(mod_g: &mut ModuleGraph) {
     for node in to_rm_nodes {
         mod_g.graph.remove_node(node);
     }
-    ()
 }
 
 pub fn connection_map(mod_g: &mut ModuleGraph) {

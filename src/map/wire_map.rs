@@ -44,8 +44,8 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
             GraphIRNodeType::Op(Tail(in_hw_node, tail_param)) => (in_hw_node, tail_param),
             _ => {
                 return Err(MapError::new(
-                    format!("Tail Map need to take Tail Node"),
-                    node.id.to_string(),
+                    "Tail Map need to take Tail Node".to_string(),
+                    node.id,
                 ))
             }
         };
@@ -63,7 +63,7 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
                         "Expect constant for tail Op parameter, however got {}, {}",
                         tail_param_weight.node_type, tail_param_weight.tpe
                     ),
-                    node.id.to_string(),
+                    node.id,
                 ))
             }
         };
@@ -119,7 +119,7 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
             GraphIRNodeType::Op(Pad(_, _)) => todo!(),
             _ => {
                 return Err(MapError::new(
-                    format!("Cannot map node"),
+                    "Cannot map node".to_string(),
                     node.id.to_string(),
                 ))
             }

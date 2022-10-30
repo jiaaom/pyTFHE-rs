@@ -6,7 +6,7 @@ use std::collections::HashSet;
 pub fn weakly_connected_components<N: Clone, E: Clone>(
     g: Graph<N, E, Directed>,
 ) -> Vec<HashSet<NodeIndex>> {
-    let g = g.clone();
+    let g = g;
     let mut ug: UnGraph<N, E> = UnGraph::new_undirected();
     // convert to undirected graph
     for n in g.node_indices() {
@@ -20,7 +20,7 @@ pub fn weakly_connected_components<N: Clone, E: Clone>(
     fn component_from_node<N: Clone, E: Clone>(
         g: &UnGraph<N, E>,
         n: NodeIndex,
-    ) -> HashSet<petgraph::graph::NodeIndex> {
+    ) -> HashSet<NodeIndex> {
         let mut visited = HashSet::new();
         let mut dfs = Dfs::new(&g, n);
         while let Some(nx) = dfs.next(&g) {

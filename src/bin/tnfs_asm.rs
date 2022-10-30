@@ -31,7 +31,7 @@ fn main() {
     let args = Args::parse();
 
     let aig_str = fs::read_to_string(args.input.clone())
-        .expect(format!("Unable to read input file {}", args.input).as_str());
+        .unwrap_or_else(|_| panic!("Unable to read input file {}", args.input));
     let aiger = AigerGraph::from_aiger(aig_str);
     let bin = aiger.to_bin();
 
@@ -40,10 +40,10 @@ fn main() {
         let bin_raw: &[u8] = &bin;
         e.write_all(bin_raw).unwrap();
         let compressed = e.finish().unwrap();
-        std::fs::write(args.output.clone(), compressed)
-            .expect(format!("Unable to create file {}.zlib", args.output).as_str());
+        fs::write(args.output.clone(), compressed)
+            .unwrap_or_else(|_| panic!("Unable to create file {}.zlib", args.output));
     } else {
-        std::fs::write(args.output.clone(), bin)
-            .expect(format!("Unable to create file {}", args.output).as_str());
+        fs::write(args.output.clone(), bin)
+            .unwrap_or_else(|_| panic!("Unable to create file {}", args.output));
     }
 }

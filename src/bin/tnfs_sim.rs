@@ -17,7 +17,7 @@ fn main() {
     let args = Args::parse();
 
     let aig_str = fs::read_to_string(args.input.clone())
-        .expect(format!("Unable to read input file {}", args.input).as_str());
+        .unwrap_or_else(|_| panic!("Unable to read input file {}", args.input));
     let aiger = AigerGraph::from_aiger(aig_str);
     println!("Simulating AIGER file {:?}", aiger.config);
     let rand_inputs = generate_random_input(aiger.inputs.clone());

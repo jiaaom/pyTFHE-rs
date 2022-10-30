@@ -12,7 +12,7 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
             .node_indices()
             .filter_map(|n| {
                 let node = mod_g.graph.node_weight(n).unwrap().clone();
-                match node.clone().tpe {
+                match node.tpe {
                     Unknown => Some(n),
                     _ => None,
                 }
@@ -55,10 +55,7 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
                 infer_width_from(mod_g, pred_nodes[0])
             }
             GraphIRNodeType::Op(_op) => infer_op_type(mod_g, node_idx),
-            _ => Err(ProcessError::new(
-                format!("Cannot infer width"),
-                node.id.to_string(),
-            )),
+            _ => Err(ProcessError::new("Cannot infer width".to_string(), node.id)),
         }
     }
 
@@ -85,7 +82,7 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
     let unknown_nodes = get_unknown_nodes(mod_g);
     let to_infer_num = unknown_nodes.len();
     // infer one node
-    for node_idx in unknown_nodes.clone() {
+    for node_idx in unknown_nodes {
         let _node = mod_g.graph.node_weight(node_idx).unwrap().clone();
         let _inferred_type = infer_width_from(mod_g, node_idx)?;
     }

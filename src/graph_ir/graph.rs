@@ -45,7 +45,7 @@ impl Clone for GraphIRNodeType {
             GraphIRNodeType::Wire => GraphIRNodeType::Wire,
             GraphIRNodeType::Constant(i) => GraphIRNodeType::Constant(i.clone()),
             GraphIRNodeType::Register => GraphIRNodeType::Register,
-            GraphIRNodeType::Op(op) => GraphIRNodeType::Op(op.clone()),
+            GraphIRNodeType::Op(op) => GraphIRNodeType::Op(*op),
             GraphIRNodeType::Scatter(bits) => GraphIRNodeType::Scatter(bits.clone()),
             GraphIRNodeType::Gather(bits) => GraphIRNodeType::Gather(bits.clone()),
         }

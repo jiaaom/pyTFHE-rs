@@ -55,7 +55,7 @@ impl Clone for Type {
             Type::Reset => Type::Reset,
             Type::UInt(width) => Type::UInt(*width),
             Type::SInt(width) => Type::SInt(*width),
-            Type::Const(width) => Type::Const(width.clone()),
+            Type::Const(width) => Type::Const(*width),
             Type::Unknown => Type::Unknown,
         }
     }

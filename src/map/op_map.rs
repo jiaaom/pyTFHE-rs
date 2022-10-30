@@ -117,7 +117,7 @@ pub fn op_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
             _ => {
                 return Err(MapError::new(
                     format!("Op Not Implemented: {}", op),
-                    node.id.to_string(),
+                    node.id,
                 ))
             }
         }

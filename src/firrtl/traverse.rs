@@ -280,7 +280,7 @@ pub fn traverse_expr(node: Node, source_code: &[u8]) -> Result<Expression, Trave
     fn traverse_int_lit(node: Node, source_code: &[u8]) -> Result<Expression, TraversalError> {
         let int_lit_str = node.utf8_text(source_code).unwrap();
         let int_lit = BigInt::parse_bytes(int_lit_str.as_bytes(), 10).unwrap();
-        Ok(Expression::IntLit(int_lit))
+        Ok(IntLit(int_lit))
     }
 
     let node_type = node.kind();
@@ -387,7 +387,7 @@ pub fn traverse_module(node: Node, source_code: &[u8]) -> Result<Module, Travers
 
         Ok(Module::Module {
             id: module_name.to_string(),
-            ports: ports,
+            ports,
             statements: stmts,
         })
     } else {

@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 use std::hash::Hash;
 
-
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct BiHashMap<K, V> {
     map: HashMap<K, V>,
     rev: HashMap<V, K>,
@@ -20,9 +19,9 @@ where
         }
     }
 
-    pub fn insert(&mut self, key: K, value: V) -> () {
+    pub fn insert(&mut self, key: K, value: V) {
         self.map.insert(key.clone(), value.clone());
-        self.rev.insert(value.clone(), key.clone());
+        self.rev.insert(value, key);
     }
 
     pub fn get(&self, key: &K) -> Option<&V> {
