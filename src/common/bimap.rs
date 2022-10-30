@@ -32,22 +32,6 @@ where
         self.rev.get(key)
     }
 
-    // pub fn remove(&mut self, key: &K) -> Option<V> {
-    //     let value = self.map.remove(key);
-    //     if let Some(value) = value {
-    //         self.rev.remove(&value);
-    //     }
-    //     value
-    // }
-    //
-    // pub fn remove_rev(&mut self, key: &V) -> Option<K> {
-    //     let value = self.rev.remove(key);
-    //     if let Some(value) = value {
-    //         self.map.remove(&value);
-    //     }
-    //     value
-    // }
-
     pub fn contains_key(&self, key: &K) -> bool {
         self.map.contains_key(key)
     }

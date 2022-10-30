@@ -3,8 +3,42 @@ use std::borrow::Borrow;
 use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;
 
-use crate::simulate::signal_state::{SignalState, WithBooleanLogic};
+use crate::runner::signal_state::{SignalState, WithBooleanLogic};
 use petgraph::visit::EdgeRef;
+
+pub fn get_to_compute(
+    aig: &AigerGraph,
+    ready_state: &mut HashMap<SignalIx, u8>,
+    to_fire_nodes: HashSet<SignalIx>,
+) -> Vec<SignalIx> {
+    // println!("to_fire_nodes: {:?}", to_fire_nodes);
+    let mut successors: HashSet<SignalIx> = HashSet::new();
+    // traverse all successors
+    for signal in to_fire_nodes {
+        let node = aig.id_to_node.get(&signal).unwrap();
+        for succ in aig
+            .graph
+            .edges_directed(*node, petgraph::Direction::Outgoing)
+        {
+            // println!("succ: {:?}", succ);
+            let succ_node = succ.target();
+            let succ_signal = aig.id_to_node.get_rev(&succ_node).unwrap();
+            successors.insert(*succ_signal);
+            let not_ready_count = ready_state.get_mut(succ_signal).unwrap();
+            *not_ready_count -= 1;
+        }
+    }
+
+    let mut to_compute: Vec<SignalIx> = vec![];
+    for signal in successors {
+        let _not_ready_num = ready_state.get(&signal).unwrap();
+        if ready_state.get(&signal).unwrap() == &0 {
+            to_compute.push(signal);
+        }
+    }
+
+    to_compute
+}
 
 pub fn aig_simulate<S: Clone + Debug>(
     aig: AigerGraph,
@@ -35,40 +69,6 @@ where
     }
     for (signal, value) in &inputs {
         state.insert(*signal, value.clone());
-    }
-
-    fn get_to_compute(
-        aig: &AigerGraph,
-        ready_state: &mut HashMap<SignalIx, u8>,
-        to_fire_nodes: HashSet<SignalIx>,
-    ) -> Vec<SignalIx> {
-        // println!("to_fire_nodes: {:?}", to_fire_nodes);
-        let mut successors: HashSet<SignalIx> = HashSet::new();
-        // traverse all successors
-        for signal in to_fire_nodes {
-            let node = aig.id_to_node.get(&signal).unwrap();
-            for succ in aig
-                .graph
-                .edges_directed(*node, petgraph::Direction::Outgoing)
-            {
-                // println!("succ: {:?}", succ);
-                let succ_node = succ.target();
-                let succ_signal = aig.id_to_node.get_rev(&succ_node).unwrap();
-                successors.insert(*succ_signal);
-                let not_ready_count = ready_state.get_mut(succ_signal).unwrap();
-                *not_ready_count -= 1;
-            }
-        }
-
-        let mut to_compute: Vec<SignalIx> = vec![];
-        for signal in successors {
-            let _not_ready_num = ready_state.get(&signal).unwrap();
-            if ready_state.get(&signal).unwrap() == &0 {
-                to_compute.push(signal);
-            }
-        }
-
-        to_compute
     }
 
     let mut counter = 0;

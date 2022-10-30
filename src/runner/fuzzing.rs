@@ -1,5 +1,5 @@
 use crate::aiger::aiger::SignalIx;
-use crate::simulate::signal_state::{SignalState, WithBooleanLogic};
+use crate::runner::signal_state::{SignalState, WithBooleanLogic};
 use std::collections::HashMap;
 use std::fmt::Debug;
 

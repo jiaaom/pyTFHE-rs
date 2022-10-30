@@ -2,8 +2,8 @@ use clap::Parser;
 use std::fs;
 use std::time::Instant;
 use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
-use tnfs::simulate::aig_sim::aig_simulate;
-use tnfs::simulate::fuzzing::generate_random_input;
+use tnfs::runner::aig_sim::aig_simulate;
+use tnfs::runner::fuzzing::generate_random_input;
 
 /// TNFS Simulator for Plaintext Simulation on TNFS Binary
 #[derive(Parser, Debug)]
@@ -21,9 +21,8 @@ fn main() {
     let aiger = AigerGraph::from_aiger(aig_str);
     println!("Simulating AIGER file {:?}", aiger.config);
     let rand_inputs = generate_random_input(aiger.inputs.clone());
-    // println!("Random Inputs: {:?}", rand_inputs);
 
-    // start simulate
+    // start runner
     let now = Instant::now();
     let _out = aig_simulate(aiger, rand_inputs);
     let elapsed = now.elapsed();

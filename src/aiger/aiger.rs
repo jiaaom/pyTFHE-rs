@@ -2,7 +2,10 @@ use crate::common::bimap::BiHashMap;
 use crate::graph_ir::graph::{EdgeIx, NodeIx, NodeIxDatatype};
 use petgraph::stable_graph::StableDiGraph;
 use std::collections::HashMap;
+
 pub type SignalIx = usize;
+
+use pyo3::prelude::*;
 
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Copy, Clone)]
 pub struct SignalSource {
@@ -52,6 +55,11 @@ impl AigInstruction {
                 [lhs, rhs].concat()
             }
         }
+    }
+
+    pub fn from_bin(bin: Vec<u8>) -> Self {
+        assert_eq!(bin.len(), 16);
+        unimplemented!()
     }
 }
 

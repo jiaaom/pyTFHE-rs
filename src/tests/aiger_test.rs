@@ -20,3 +20,14 @@ fn test_aiger() {
         println!();
     }
 }
+
+#[test]
+fn test_save_load_bin() {
+    // read from add.aig to string
+    let aig_str = fs::read_to_string("test_files/add.aig").expect("Unable to read file");
+    let aiger = AigerGraph::from_aiger(aig_str);
+    let bin = aiger.to_bin();
+    let aiger2 = AigerGraph::from_bin(bin);
+    println!("{:?}", aiger2.config);
+    println!("{:?}", aiger.config);
+}
