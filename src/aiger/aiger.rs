@@ -1,13 +1,15 @@
 use crate::common::bimap::BiHashMap;
 use crate::graph_ir::graph::{EdgeIx, NodeIx, NodeIxDatatype};
 use petgraph::stable_graph::StableDiGraph;
+use pyo3::prelude::*;
 use std::collections::HashMap;
-
+use std::usize;
 pub type SignalIx = usize;
 
 use pyo3::prelude::*;
 
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Copy, Clone)]
+#[pyclass]
 pub struct SignalSource {
     pub idx: SignalIx,
     pub invert: bool,
@@ -21,6 +23,21 @@ impl SignalSource {
             self.idx * 2
         };
         i.to_be_bytes().to_vec()
+    }
+
+    pub fn to_usize(&self) -> usize {
+        if self.invert {
+            self.idx * 2 + 1
+        } else {
+            self.idx * 2
+        }
+    }
+
+    pub fn from_bin(bin: Vec<u8>) -> Self {
+        let i = u64::from_be_bytes(bin.try_into().unwrap());
+        let invert = i % 2 == 1;
+        let idx = (i / 2) as usize;
+        SignalSource { idx, invert }
     }
 }
 
@@ -59,7 +76,24 @@ impl AigInstruction {
 
     pub fn from_bin(bin: Vec<u8>) -> Self {
         assert_eq!(bin.len(), 16);
-        unimplemented!()
+        let lhs_bin = bin[0..8].to_vec();
+        let rhs_bin = bin[8..16].to_vec();
+        let lhs_usize = usize::from_be_bytes(lhs_bin.clone().try_into().unwrap());
+        let rhs_usize = usize::from_be_bytes(rhs_bin.clone().try_into().unwrap());
+        if (lhs_usize == 0) & (rhs_usize == 0) {
+            AigInstruction::Header
+        } else if (lhs_usize == !0_usize) & (rhs_usize == !0_usize) {
+            AigInstruction::Input
+        } else if lhs_usize == !1_usize {
+            AigInstruction::Output(SignalSource::from_bin(rhs_bin))
+        } else if lhs_usize == !0_usize {
+            AigInstruction::Latch(SignalSource::from_bin(rhs_bin))
+        } else {
+            AigInstruction::And(
+                SignalSource::from_bin(lhs_bin),
+                SignalSource::from_bin(rhs_bin),
+            )
+        }
     }
 }
 
@@ -290,8 +324,20 @@ impl AigerGraphGen for AigerGraph {
         ret
     }
 
-    fn from_bin(_bin: Vec<u8>) -> AigerGraph {
-        todo!()
+    fn from_bin(bin: Vec<u8>) -> AigerGraph {
+        // split bin into 16 bytes
+        assert_eq!(bin.len() % 16, 0);
+        let mut split_bin = vec![];
+        let mut i = 0;
+        while i < bin.len() {
+            split_bin.push(bin[i..i + 16].to_vec());
+            i += 16;
+        }
+        let asms = split_bin
+            .iter()
+            .map(|b| AigInstruction::from_bin(b.to_vec()))
+            .collect::<Vec<AigInstruction>>();
+        AigerGraph::from_asm(asms)
     }
 
     fn to_asm(&self) -> Vec<AigInstruction> {
@@ -315,7 +361,51 @@ impl AigerGraphGen for AigerGraph {
         instructions
     }
 
-    fn from_asm(_asm: Vec<AigInstruction>) -> AigerGraph {
-        todo!()
+    fn from_asm(asm: Vec<AigInstruction>) -> AigerGraph {
+        // iterate through asm
+        let mut g = AigerGraph::new();
+        // emumerate through asm
+        let mut m: u64 = 0;
+        let mut ii: u64 = 0;
+        let mut l: u64 = 0;
+        let mut o: u64 = 0;
+        let mut a: u64 = 0;
+        for (i, inst) in asm.iter().enumerate() {
+            match inst {
+                AigInstruction::Header => {
+                    // do nothing
+                    m += 1;
+                }
+                AigInstruction::Input => {
+                    let node = g.add_node(i, AigInstruction::Input);
+                    g.inputs.push(i as SignalIx);
+                    ii += 1;
+                    m += 1;
+                }
+                AigInstruction::Latch(src) => {
+                    let node = g.add_node(i, AigInstruction::Latch(*src));
+                    l += 1;
+                    m += 1;
+                }
+                AigInstruction::Output(src) => {
+                    let node = g.add_node(i, AigInstruction::Output(*src));
+                    g.outputs.push(i as SignalIx);
+                    o += 1;
+                    m += 1;
+                }
+                AigInstruction::And(src1, src2) => {
+                    let node = g.add_node(i, AigInstruction::And(*src1, *src2));
+                    let src1_node = g.id_to_node.get(&src1.idx).unwrap().clone();
+                    let src2_node = g.id_to_node.get(&src2.idx).unwrap().clone();
+                    g.add_edge(src1_node, node);
+                    g.add_edge(src2_node, node);
+                    a += 1;
+                    m += 1;
+                }
+                _ => panic!("not implemented"),
+            }
+        }
+        g.config = (m, ii, l, o, a);
+        g
     }
 }

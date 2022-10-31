@@ -16,7 +16,7 @@ use pyo3::prelude::*;
 /// import the module.
 #[pymodule]
 fn tnfs(_py: Python<'_>, m: &PyModule) -> PyResult<()> {
-    m.add_function(wrap_pyfunction!(runner::scheduler::greedy_scheduler, m)?)
+    m.add_function(wrap_pyfunction!(runner::scheduler::py_greedy_scheduler, m)?)
         .unwrap();
     Ok(())
 }
