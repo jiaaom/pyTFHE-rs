@@ -1,6 +1,5 @@
 use clap::Parser;
 use flate2::read::GzDecoder;
-use std::fs;
 use std::io::Read;
 use std::time::Instant;
 use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};

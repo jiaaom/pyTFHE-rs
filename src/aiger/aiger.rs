@@ -1,12 +1,10 @@
 use crate::common::bimap::BiHashMap;
-use crate::graph_ir::graph::{EdgeIx, NodeIx, NodeIxDatatype};
+use crate::graph_ir::graph_ir::{EdgeIx, NodeIx, NodeIxDatatype};
 use petgraph::stable_graph::StableDiGraph;
 use pyo3::prelude::*;
 use std::collections::HashMap;
 use std::usize;
 pub type SignalIx = usize;
-
-use pyo3::prelude::*;
 
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Copy, Clone)]
 #[pyclass]
@@ -377,18 +375,18 @@ impl AigerGraphGen for AigerGraph {
                     m += 1;
                 }
                 AigInstruction::Input => {
-                    let node = g.add_node(i, AigInstruction::Input);
+                    g.add_node(i, AigInstruction::Input);
                     g.inputs.push(i as SignalIx);
                     ii += 1;
                     m += 1;
                 }
                 AigInstruction::Latch(src) => {
-                    let node = g.add_node(i, AigInstruction::Latch(*src));
+                    g.add_node(i, AigInstruction::Latch(*src));
                     l += 1;
                     m += 1;
                 }
                 AigInstruction::Output(src) => {
-                    let node = g.add_node(i, AigInstruction::Output(*src));
+                    g.add_node(i, AigInstruction::Output(*src));
                     g.outputs.push(i as SignalIx);
                     o += 1;
                     m += 1;
@@ -402,7 +400,6 @@ impl AigerGraphGen for AigerGraph {
                     a += 1;
                     m += 1;
                 }
-                _ => panic!("not implemented"),
             }
         }
         g.config = (m, ii, l, o, a);

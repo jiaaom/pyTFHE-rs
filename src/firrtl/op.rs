@@ -2,7 +2,7 @@ use std::fmt;
 
 use crate::firrtl::ir::Type;
 use crate::firrtl::ir::Type::{Const, SInt, UInt};
-use crate::graph_ir::graph::NodeIx;
+use crate::graph_ir::graph_ir::NodeIx;
 
 #[derive(Debug, Copy, Clone)]
 pub enum PrimOp<T: Clone> {

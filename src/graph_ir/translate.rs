@@ -6,7 +6,7 @@ use crate::firrtl::ir::Module::ExtModule;
 use crate::firrtl::ir::Type::*;
 use crate::firrtl::ir::{Circuit, Expression, Module, Statement, ID};
 use crate::firrtl::op::PrimOp;
-use crate::graph_ir::graph::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::graph_ir::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 use uuid::Uuid;
 
 pub fn translate_op(
@@ -356,7 +356,7 @@ pub fn translate_module(module: Module) -> Result<ModuleGraph, TranslateError> {
                 node_type: match port.dir {
                     crate::firrtl::ir::Direction::Input => GraphIRNodeType::Input,
                     crate::firrtl::ir::Direction::Output => {
-                        crate::graph_ir::graph::GraphIRNodeType::Output
+                        crate::graph_ir::graph_ir::GraphIRNodeType::Output
                     }
                 },
                 tpe: port.tpe.clone(),

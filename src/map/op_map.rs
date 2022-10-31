@@ -1,7 +1,7 @@
 use crate::error::MapError;
 
 use crate::firrtl::op::PrimOp;
-use crate::graph_ir::graph::{GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
 use crate::map::gates_gen::GateGen;
 use crate::map::wire_map::{get_gather_bits, get_scatter_bits};
 

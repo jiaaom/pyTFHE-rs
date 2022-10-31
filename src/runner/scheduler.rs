@@ -1,9 +1,14 @@
 use crate::aiger::aiger::AigInstruction::*;
-use crate::aiger::aiger::{AigInstruction, AigerGraphGen, SignalIx, SignalSource};
+use crate::aiger::aiger::{AigInstruction, AigerGraph, AigerGraphGen, SignalIx, SignalSource};
 use crate::runner::aig_sim::get_to_compute;
-use crate::runner::signal_state::SignalState;
 use pyo3::prelude::*;
 use std::collections::{HashMap, HashSet};
+
+trait Scheduler {
+    fn new(aig: &AigerGraph, batch_size: usize, num_workers: usize) -> Self;
+
+    fn schedule(&self) -> Vec<AigInstruction>;
+}
 
 pub fn greedy_scheduler(
     aig_bytes: Vec<u8>,
