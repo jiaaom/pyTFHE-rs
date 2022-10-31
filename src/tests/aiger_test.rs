@@ -30,5 +30,5 @@ fn test_save_load_bin() {
     let bin = aiger.to_bin();
     println!("bin len: {}", bin.len());
     let aiger2 = AigerGraph::from_bin(bin.clone());
-    let aiger2_bin = aiger2.to_bin();
+    let _aiger2_bin = aiger2.to_bin();
 }

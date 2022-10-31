@@ -12,7 +12,7 @@ trait Scheduler {
 
 pub fn greedy_scheduler(
     aig_bytes: Vec<u8>,
-    batch_size: usize,
+    _batch_size: usize,
 ) -> Vec<(SignalSource, SignalSource, SignalSource)> {
     let aig = crate::aiger::aiger::AigerGraph::from_bin(aig_bytes);
     let mut ready_state: HashMap<SignalIx, u8> = HashMap::new();

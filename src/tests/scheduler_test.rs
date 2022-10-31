@@ -1,7 +1,7 @@
-use crate::aiger::aiger::{AigerGraph, AigerGraphGen};
+use crate::aiger::aiger::{AigerGraphGen};
 use crate::runner::scheduler::greedy_scheduler;
-use flate2::read::{GzDecoder, GzEncoder};
-use flate2::Compression;
+use flate2::read::{GzDecoder};
+
 use std::io::Read;
 
 #[test]
