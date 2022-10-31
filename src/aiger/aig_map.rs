@@ -1,10 +1,12 @@
 use crate::aiger::aiger::AigInstruction::Unknown;
-use crate::aiger::aiger::{AigerGraph, AigerGraphGen, SignalIx};
+use crate::aiger::aiger::{AigInstruction, AigerGraph, AigerGraphGen, SignalIx, SignalSource};
 use crate::common::bimap::BiHashMap;
 use crate::error::MapError;
 use crate::graph_ir::graph_ir::{GraphIR, GraphIRNodeType, ModuleGraph, NodeIx};
+use petgraph::data::DataMapMut;
+use pyo3::pyclass::boolean_struct::False;
 
-fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
+pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
     let mut aig = AigerGraph::new();
     let mut idx_coounter = 1;
     let mut get_next_idx = || -> usize {
@@ -13,14 +15,47 @@ fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
         idx
     };
 
+    let mut gir_aid_to_aig_nid: BiHashMap<NodeIx, NodeIx> = BiHashMap::new();
     // traverse all nodes
     let node_indices = gir.graph.node_indices().collect::<Vec<_>>();
-    for i in node_indices {
-        let node = gir.node_weight(i).unwrap().clone();
-        aig.add_node(get_next_idx(), Unknown);
+    for i in node_indices.clone() {
+        let aig_nid = aig.add_node(get_next_idx(), Unknown);
+        gir_aid_to_aig_nid.insert(i, aig_nid);
     }
 
-    // add inpus and outputs
+    for i in node_indices {
+        let node = gir.node_weight(i).unwrap().clone();
+        let aig_nid = gir_aid_to_aig_nid.get(&i).unwrap();
+        let aig_sid = aig.id_to_node.get_rev(&aig_nid).unwrap();
+
+        let mut aig_inst = aig.id_map.get_mut(&aig_sid).unwrap();
+        match node.node_type {
+            GraphIRNodeType::Input => {
+                *aig_inst = AigInstruction::Input;
+            }
+            GraphIRNodeType::Output => {
+                let unique_pred = gir
+                    .graph
+                    .neighbors_directed(i, petgraph::Incoming)
+                    .next()
+                    .unwrap();
+                let aig_pred = gir_aid_to_aig_nid.get(&unique_pred).unwrap();
+                let pred_sid = aig.id_to_node.get_rev(&aig_pred).unwrap();
+                *aig_inst = AigInstruction::Output(SignalSource {
+                    idx: *pred_sid,
+                    invert: false,
+                });
+                aig.add_edge(*aig_pred, *aig_nid);
+            }
+            GraphIRNodeType::Op(op) => {
+                todo!()
+            }
+            GraphIRNodeType::Wire => {
+                panic!("Wire node should have been removed");
+            }
+            _ => {}
+        }
+    }
 
     return Ok(aig);
 }
