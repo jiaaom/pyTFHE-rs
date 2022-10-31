@@ -1,1 +1,38 @@
+use crate::error::TranslateError;
+use crate::firrtl::ir::Type::UInt;
+use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph};
 
+pub fn clean_wires(mod_g: &mut ModuleGraph) -> Result<(), TranslateError> {
+    // traverse all nodes
+    let node_indices = mod_g.graph.node_indices().collect::<Vec<_>>();
+    for n in node_indices {
+        let node = mod_g.node_weight(n).unwrap().clone();
+        match node.node_type {
+            GraphIRNodeType::Wire => {
+                if node.tpe != UInt(1) {
+                    continue;
+                }
+                let predecessors = mod_g.graph.neighbors_directed(n, petgraph::Incoming);
+                let count = predecessors.clone().count();
+                if count == 1 {
+                    let unique_predecessor = predecessors.into_iter().next().unwrap();
+                    let successors: Vec<_> = mod_g
+                        .graph
+                        .neighbors_directed(n, petgraph::Outgoing)
+                        .collect();
+                    for s in successors {
+                        mod_g.add_edge(unique_predecessor, s);
+                    }
+                    mod_g.remove_node(n);
+                } else if count > 1 {
+                    return Err(TranslateError::new(
+                        "Wire has more than one predecessor".to_string(),
+                    ));
+                }
+            }
+            _ => continue,
+        }
+    }
+
+    Ok(())
+}

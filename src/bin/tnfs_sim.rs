@@ -20,7 +20,7 @@ struct Args {
 fn main() {
     let args = Args::parse();
 
-    let asm_bytes = std::fs::read("Perceptron").expect("Unable to read file");
+    let asm_bytes = std::fs::read(args.input).expect("Unable to read file");
     let mut gz_dec = GzDecoder::new(&*asm_bytes);
     let mut decompressed_bytes: Vec<u8> = Vec::new();
     if args.compress {

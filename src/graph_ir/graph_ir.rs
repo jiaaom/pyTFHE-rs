@@ -1,6 +1,7 @@
 use num::BigInt;
 use std::collections::HashMap;
 use std::fmt::Display;
+use petgraph::dot::{Config, Dot};
 
 use crate::firrtl::ir::Type;
 use crate::firrtl::op::PrimOp;
@@ -164,10 +165,7 @@ impl ModuleGraph {
             let succ_node = self.graph.node_weight_mut(succ).unwrap();
             match &mut succ_node.node_type {
                 GraphIRNodeType::Op(op) => {
-                    // println!("Updating Op");
-                    // println!("Old: {:?}", op);
                     op.update_reference(old_ref, new_ref);
-                    // println!("New: {:?}", op);
                 }
                 GraphIRNodeType::Scatter(_bits) => {
                     todo!()
@@ -178,5 +176,10 @@ impl ModuleGraph {
                 _ => (),
             }
         }
+    }
+
+    pub fn to_dot(&self) -> String {
+        let dot_str = format!("{}", Dot::with_config(&self.graph, &[Config::EdgeNoLabel]));
+        dot_str
     }
 }

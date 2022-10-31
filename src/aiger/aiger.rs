@@ -3,7 +3,10 @@ use crate::graph_ir::graph_ir::{EdgeIx, NodeIx, NodeIxDatatype};
 use petgraph::stable_graph::StableDiGraph;
 use pyo3::prelude::*;
 use std::collections::HashMap;
+use std::fmt::Display;
 use std::usize;
+use petgraph::dot::{Config, Dot};
+
 pub type SignalIx = usize;
 
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Copy, Clone)]
@@ -95,7 +98,16 @@ impl AigInstruction {
     }
 }
 
-pub type AigerGraphType = StableDiGraph<usize, (), NodeIxDatatype>;
+#[derive(Debug, Clone)]
+pub struct AigerGraphEdge {}
+
+impl Display for AigerGraphEdge {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "")
+    }
+}
+
+pub type AigerGraphType = StableDiGraph<usize, AigerGraphEdge, NodeIxDatatype>;
 
 #[derive(Debug, Clone)]
 pub struct AigerGraph {
@@ -130,6 +142,8 @@ pub trait AigerGraphGen {
 
     fn add_edge(&mut self, src: NodeIx, dst: NodeIx) -> EdgeIx;
 
+    fn to_dot(&self) -> String;
+
     fn add_edge_by_id(&mut self, src: SignalIx, dst: SignalIx) -> EdgeIx;
 }
 
@@ -161,13 +175,13 @@ impl AigerGraphGen for AigerGraph {
     }
 
     fn add_edge(&mut self, src: NodeIx, dst: NodeIx) -> EdgeIx {
-        self.graph.add_edge(src, dst, ())
+        self.graph.add_edge(src, dst, AigerGraphEdge {})
     }
 
     fn add_edge_by_id(&mut self, src: SignalIx, dst: SignalIx) -> EdgeIx {
         let src_node = self.id_to_node.get(&src).unwrap();
         let dst_node = self.id_to_node.get(&dst).unwrap();
-        self.graph.add_edge(*src_node, *dst_node, ())
+        self.graph.add_edge(*src_node, *dst_node, AigerGraphEdge {})
     }
 
     fn parse_idx_ivt(num: u64) -> (u64, bool) {
@@ -339,10 +353,6 @@ impl AigerGraphGen for AigerGraph {
     }
 
     fn to_asm(&self) -> Vec<AigInstruction> {
-        // sort aig instructions
-        // let mut instructions: Vec<_> = self.id_map.values().cloned().collect();
-        // // sort instructions
-        // instructions.sort();
         let mut instructions = Vec::new();
         let max_node_idx = self.graph.node_count();
         for i in 1..max_node_idx + 1 {
@@ -404,5 +414,9 @@ impl AigerGraphGen for AigerGraph {
         }
         g.config = (m, ii, l, o, a);
         g
+    }
+
+    fn to_dot(&self) -> String {
+        format!("{}", Dot::with_config(&self.graph, &[Config::EdgeNoLabel]))
     }
 }

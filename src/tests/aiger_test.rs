@@ -32,3 +32,13 @@ fn test_save_load_bin() {
     let aiger2 = AigerGraph::from_bin(bin.clone());
     let _aiger2_bin = aiger2.to_bin();
 }
+
+#[test]
+fn test_dot_output() {
+    // read from add.aig to string
+    let aig_str = fs::read_to_string("test_files/add.aig").expect("Unable to read file");
+    let aiger = AigerGraph::from_aiger(aig_str);
+    let dot = aiger.to_dot();
+    // write to file
+    fs::write("test_files/add.dot", dot).expect("Unable to write file");
+}

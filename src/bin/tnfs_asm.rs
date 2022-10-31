@@ -1,4 +1,5 @@
 mod tnfs_sim;
+mod tnfs_syn;
 
 use clap::Parser;
 use flate2::write::GzEncoder;
@@ -6,7 +7,7 @@ use flate2::Compression;
 use std::fs;
 
 use std::io::Write;
-use tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
+use ::tnfs::aiger::aiger::{AigerGraph, AigerGraphGen};
 
 /// TNFS Assembler that turns an Aiger file into a TNFS binary
 #[derive(Parser, Debug)]
