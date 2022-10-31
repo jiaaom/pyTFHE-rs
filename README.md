@@ -3,6 +3,7 @@
 ## Install Python Binding for TNFS
 Prepare Environment
 ```bash
+sudo apt install patchelf
 conda create -n tnfs python=3.9.13
 conda activate tnfs
 pip install maturin
@@ -15,6 +16,7 @@ cd tnfs
 git submodule init && git submodule update
 cd tree-sitter-firrtl
 # under tree-sitter-firrtl directory
+npm install node-gyp
 npm install
 cargo build --release
 
