@@ -80,7 +80,7 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
         // (tail_p.to_usize().unwrap()..in_bits.len()).for_each(|i| {
         //     mod_g.add_edge(in_bits[i], out_bits[i - tail_p.to_usize().unwrap()]);
         // });
-        (tail_p.to_usize().unwrap()..out_bits.len()).for_each(|i| {
+        (0..out_bits.len()).for_each(|i| {
             mod_g.add_edge(in_bits[i], out_bits[i]);
         });
 

@@ -1,11 +1,11 @@
 use crate::common::bimap::BiHashMap;
 use crate::graph_ir::graph_ir::{EdgeIx, NodeIx, NodeIxDatatype};
+use petgraph::dot::{Config, Dot};
 use petgraph::stable_graph::StableDiGraph;
 use pyo3::prelude::*;
 use std::collections::HashMap;
 use std::fmt::Display;
 use std::usize;
-use petgraph::dot::{Config, Dot};
 
 pub type SignalIx = usize;
 
@@ -49,6 +49,8 @@ pub enum AigInstruction {
     Latch(SignalSource),
     Output(SignalSource),
     And(SignalSource, SignalSource),
+
+    Unknown,
 }
 
 impl AigInstruction {
@@ -72,6 +74,7 @@ impl AigInstruction {
                 let rhs = s2.to_bin();
                 [lhs, rhs].concat()
             }
+            _ => panic!("Unknown instruction"),
         }
     }
 
@@ -410,6 +413,7 @@ impl AigerGraphGen for AigerGraph {
                     a += 1;
                     m += 1;
                 }
+                _ => panic!("unknown instruction"),
             }
         }
         g.config = (m, ii, l, o, a);

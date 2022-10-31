@@ -1,7 +1,7 @@
 use num::BigInt;
+use petgraph::dot::{Config, Dot};
 use std::collections::HashMap;
 use std::fmt::Display;
-use petgraph::dot::{Config, Dot};
 
 use crate::firrtl::ir::Type;
 use crate::firrtl::op::PrimOp;
@@ -9,7 +9,7 @@ use petgraph::graph::{EdgeIndex, NodeIndex};
 
 use petgraph::stable_graph::StableDiGraph;
 
-#[derive(Debug)]
+#[derive(Debug, Eq, PartialEq, Clone)]
 pub enum GraphIRNodeType {
     Input,
     Output,
@@ -34,21 +34,6 @@ impl Display for GraphIRNodeType {
             GraphIRNodeType::Op(op) => write!(f, "Op<{}>", op),
             GraphIRNodeType::Scatter(v) => write!(f, "Scatter{}", v.len()),
             GraphIRNodeType::Gather(v) => write!(f, "Gather{}", v.len()),
-        }
-    }
-}
-
-impl Clone for GraphIRNodeType {
-    fn clone(&self) -> Self {
-        match self {
-            GraphIRNodeType::Input => GraphIRNodeType::Input,
-            GraphIRNodeType::Output => GraphIRNodeType::Output,
-            GraphIRNodeType::Wire => GraphIRNodeType::Wire,
-            GraphIRNodeType::Constant(i) => GraphIRNodeType::Constant(i.clone()),
-            GraphIRNodeType::Register => GraphIRNodeType::Register,
-            GraphIRNodeType::Op(op) => GraphIRNodeType::Op(*op),
-            GraphIRNodeType::Scatter(bits) => GraphIRNodeType::Scatter(bits.clone()),
-            GraphIRNodeType::Gather(bits) => GraphIRNodeType::Gather(bits.clone()),
         }
     }
 }

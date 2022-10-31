@@ -4,7 +4,7 @@ use crate::firrtl::ir::Type;
 use crate::firrtl::ir::Type::{Const, SInt, UInt};
 use crate::graph_ir::graph_ir::NodeIx;
 
-#[derive(Debug, Copy, Clone)]
+#[derive(Debug, Copy, Clone, Eq, PartialEq, Hash)]
 pub enum PrimOp<T: Clone> {
     Add(T, T),
     Sub(T, T),

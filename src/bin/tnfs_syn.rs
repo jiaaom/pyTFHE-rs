@@ -10,6 +10,7 @@ use tnfs::graph_ir::infer_type::infer_type;
 use tnfs::graph_ir::translate::translate_circuit;
 use tnfs::map::clean::clean_wires;
 use tnfs::map::connection_map::{connection_map, remove_wires};
+use tnfs::map::io_map::io_map;
 use tnfs::map::op_map::op_map;
 use tnfs::map::wire_map::wire_map;
 
@@ -51,6 +52,7 @@ fn main() {
                 connection_map(&mut m);
                 wire_map(&mut m).unwrap();
                 op_map(&mut m).unwrap();
+                io_map(&mut m).unwrap();
                 clean_wires(&mut m).unwrap();
 
                 let dot_str = m.to_dot();

@@ -1,8 +1,8 @@
-use crate::error::TranslateError;
+use crate::error::{MapError, TranslateError};
 use crate::firrtl::ir::Type::UInt;
 use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph};
 
-pub fn clean_wires(mod_g: &mut ModuleGraph) -> Result<(), TranslateError> {
+pub fn clean_wires(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
     // traverse all nodes
     let node_indices = mod_g.graph.node_indices().collect::<Vec<_>>();
     for n in node_indices {
@@ -25,8 +25,9 @@ pub fn clean_wires(mod_g: &mut ModuleGraph) -> Result<(), TranslateError> {
                     }
                     mod_g.remove_node(n);
                 } else if count > 1 {
-                    return Err(TranslateError::new(
+                    return Err(MapError::new(
                         "Wire has more than one predecessor".to_string(),
+                        node.id, /* std::string::String */
                     ));
                 }
             }
