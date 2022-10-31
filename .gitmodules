@@ -1,3 +1,6 @@
 [submodule "tree-sitter-firrtl"]
 	path = tree-sitter-firrtl
 	url = git@github.com:Entropy-xcy/tree-sitter-firrtl.git
+[submodule "pyTNFS"]
+	path = pyTNFS
+	url = git@github.com:Entropy-xcy/pyTNFS.git
