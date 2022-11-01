@@ -1,6 +1,6 @@
-use crate::aiger::aiger::{AigerGraphGen};
+use crate::backends::aiger::aiger::AigerGraphGen;
 use crate::runner::scheduler::greedy_scheduler;
-use flate2::read::{GzDecoder};
+use flate2::read::GzDecoder;
 
 use std::io::Read;
 

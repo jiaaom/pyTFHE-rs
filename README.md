@@ -13,12 +13,10 @@ Build and Install
 ```bash
 git clone git@github.com:Entropy-xcy/tnfs.git
 cd tnfs
-git submodule init && git submodule update
+git submodule update --init --recursive
 cd tree-sitter-firrtl
 # under tree-sitter-firrtl directory
-npm install node-gyp
 npm install
-cargo build --release
 
 cd ..
 # under tnfs directory
