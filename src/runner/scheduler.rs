@@ -1,5 +1,7 @@
-use crate::aiger::aiger::AigInstruction::*;
-use crate::aiger::aiger::{AigInstruction, AigerGraph, AigerGraphGen, SignalIx, SignalSource};
+use crate::backends::aiger::aiger::AigInstruction::*;
+use crate::backends::aiger::aiger::{
+    AigInstruction, AigerGraph, AigerGraphGen, SignalIx, SignalSource,
+};
 use crate::runner::aig_sim::get_to_compute;
 use pyo3::prelude::*;
 use std::collections::{HashMap, HashSet};
@@ -14,7 +16,7 @@ pub fn greedy_scheduler(
     aig_bytes: Vec<u8>,
     _batch_size: usize,
 ) -> Vec<(SignalSource, SignalSource, SignalSource)> {
-    let aig = crate::aiger::aiger::AigerGraph::from_bin(aig_bytes);
+    let aig = AigerGraph::from_bin(aig_bytes);
     let mut ready_state: HashMap<SignalIx, u8> = HashMap::new();
 
     for signal in aig.id_map.keys() {
@@ -80,6 +82,8 @@ pub fn greedy_scheduler(
             to_compute.clone().into_iter().collect(),
         );
     }
+
+    println!("Schedule length: {}", counter);
 
     schedule
 }

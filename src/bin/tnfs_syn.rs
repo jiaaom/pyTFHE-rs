@@ -1,13 +1,11 @@
-use clap::builder::Str;
 use clap::Parser;
-use petgraph::dot::{Config, Dot};
-use std::env::args;
+
 use std::fs;
 use std::fs::File;
 use std::io::Write;
-use std::process::exit;
-use tnfs::aiger::aig_map::aig_map;
-use tnfs::aiger::aiger::AigerGraphGen;
+
+use tnfs::backends::aiger::aig_map::aig_map;
+use tnfs::backends::aiger::aiger::AigerGraphGen;
 use tnfs::firrtl::traverse::traverse;
 use tnfs::graph_ir::infer_type::infer_type;
 use tnfs::graph_ir::translate::translate_circuit;

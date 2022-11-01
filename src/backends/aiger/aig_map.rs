@@ -1,18 +1,16 @@
-use crate::aiger::aiger::AigInstruction::Unknown;
-use crate::aiger::aiger::{AigInstruction, AigerGraph, AigerGraphGen, SignalIx, SignalSource};
+use crate::backends::aiger::aiger::AigInstruction::Unknown;
+use crate::backends::aiger::aiger::{AigInstruction, AigerGraph, AigerGraphGen, SignalSource};
 use crate::common::bimap::BiHashMap;
 use crate::error::MapError;
 use crate::firrtl::op::PrimOp::*;
-use crate::graph_ir::graph_ir::{GraphIR, GraphIRNodeType, ModuleGraph, NodeIx};
-use petgraph::data::DataMapMut;
-use pyo3::pyclass::boolean_struct::False;
+use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
     let mut aig = AigerGraph::new();
-    let mut idx_coounter = 1;
+    let mut idx_counter = 1;
     let mut get_next_idx = || -> usize {
-        let idx = idx_coounter;
-        idx_coounter += 1;
+        let idx = idx_counter;
+        idx_counter += 1;
         idx
     };
 
@@ -29,7 +27,7 @@ pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
         let aig_nid = gir_aid_to_aig_nid.get(&i).unwrap();
         let aig_sid = aig.id_to_node.get_rev(&aig_nid).unwrap();
 
-        let mut aig_inst = aig.id_map.get_mut(&aig_sid).unwrap();
+        let aig_inst = aig.id_map.get_mut(&aig_sid).unwrap();
         match node.node_type {
             GraphIRNodeType::Input => {
                 *aig_inst = AigInstruction::Input;
@@ -48,7 +46,7 @@ pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
                 });
                 aig.add_edge(*aig_pred, *aig_nid);
             }
-            GraphIRNodeType::Op(And(lhs, rhs)) => {
+            GraphIRNodeType::Op(And(_lhs, _rhs)) => {
                 // And Gate
                 let predecessors = gir
                     .graph
@@ -72,7 +70,7 @@ pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
                 aig.add_edge(*aig_lhs, *aig_nid);
                 aig.add_edge(*aig_rhs, *aig_nid);
             }
-            GraphIRNodeType::Op(Not(lhs)) => {
+            GraphIRNodeType::Op(Not(_lhs)) => {
                 // Not Gate
                 let predecessors = gir
                     .graph

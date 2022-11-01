@@ -1,7 +1,6 @@
 extern crate core;
 
-pub mod aiger;
-mod backends;
+pub mod backends;
 pub mod common;
 pub mod error;
 pub mod firrtl;

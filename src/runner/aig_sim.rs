@@ -1,4 +1,4 @@
-use crate::aiger::aiger::*;
+use crate::backends::aiger::aiger::*;
 use std::borrow::Borrow;
 use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;

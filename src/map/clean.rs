@@ -1,4 +1,4 @@
-use crate::error::{MapError, TranslateError};
+use crate::error::MapError;
 use crate::firrtl::ir::Type::UInt;
 use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph};
 

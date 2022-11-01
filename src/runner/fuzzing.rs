@@ -1,4 +1,4 @@
-use crate::aiger::aiger::SignalIx;
+use crate::backends::aiger::aiger::SignalIx;
 use crate::runner::signal_state::{SignalState, WithBooleanLogic};
 use std::collections::HashMap;
 use std::fmt::Debug;

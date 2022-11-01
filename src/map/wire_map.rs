@@ -1,5 +1,3 @@
-use num::ToPrimitive;
-
 use crate::error::MapError;
 use crate::firrtl::op::PrimOp::*;
 use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
@@ -55,7 +53,7 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
             .neighbors_directed(node_idx, petgraph::Incoming)
             .collect::<Vec<NodeIx>>();
 
-        let tail_p = match tail_param_weight.node_type {
+        match tail_param_weight.node_type {
             GraphIRNodeType::Constant(tail_param) => tail_param,
             _ => {
                 return Err(MapError::new(
