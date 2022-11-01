@@ -5,6 +5,7 @@ use std::env::args;
 use std::fs;
 use std::fs::File;
 use std::io::Write;
+use std::process::exit;
 use tnfs::aiger::aig_map::aig_map;
 use tnfs::aiger::aiger::AigerGraphGen;
 use tnfs::firrtl::traverse::traverse;
@@ -56,16 +57,17 @@ fn main() {
                 op_map(&mut m).unwrap();
                 io_map(&mut m).unwrap();
                 clean_wires(&mut m).unwrap();
-                let aig = aig_map(&mut m).unwrap();
-
                 let dot_str = m.to_dot();
-                let aig_dot_str = aig.to_dot();
                 let dot_file_name = format!("{}.dot", mod_name);
-                let aig_dot_file_name = format!("{}_aig.dot", mod_name);
                 let mut f = File::create(dot_file_name).unwrap();
-                let mut f_aig = File::create(aig_dot_file_name).unwrap();
                 f.write_all(dot_str.as_bytes())
                     .expect("TODO: panic message");
+
+                let aig = aig_map(&mut m).unwrap();
+
+                let aig_dot_str = aig.to_dot();
+                let aig_dot_file_name = format!("{}_aig.dot", mod_name);
+                let mut f_aig = File::create(aig_dot_file_name).unwrap();
                 f_aig
                     .write_all(aig_dot_str.as_bytes())
                     .expect("TODO: panic message");

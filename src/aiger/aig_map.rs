@@ -2,6 +2,7 @@ use crate::aiger::aiger::AigInstruction::Unknown;
 use crate::aiger::aiger::{AigInstruction, AigerGraph, AigerGraphGen, SignalIx, SignalSource};
 use crate::common::bimap::BiHashMap;
 use crate::error::MapError;
+use crate::firrtl::op::PrimOp::*;
 use crate::graph_ir::graph_ir::{GraphIR, GraphIRNodeType, ModuleGraph, NodeIx};
 use petgraph::data::DataMapMut;
 use pyo3::pyclass::boolean_struct::False;
@@ -47,8 +48,57 @@ pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
                 });
                 aig.add_edge(*aig_pred, *aig_nid);
             }
+            GraphIRNodeType::Op(And(lhs, rhs)) => {
+                // And Gate
+                let predecessors = gir
+                    .graph
+                    .neighbors_directed(i, petgraph::Incoming)
+                    .collect::<Vec<_>>();
+                assert_eq!(predecessors.len(), 2);
+                let aig_lhs = gir_aid_to_aig_nid.get(&predecessors[0]).unwrap();
+                let aig_rhs = gir_aid_to_aig_nid.get(&predecessors[1]).unwrap();
+                let lhs_sid = aig.id_to_node.get_rev(&aig_lhs).unwrap();
+                let rhs_sid = aig.id_to_node.get_rev(&aig_rhs).unwrap();
+                *aig_inst = AigInstruction::And(
+                    SignalSource {
+                        idx: *lhs_sid,
+                        invert: false,
+                    },
+                    SignalSource {
+                        idx: *rhs_sid,
+                        invert: false,
+                    },
+                );
+                aig.add_edge(*aig_lhs, *aig_nid);
+                aig.add_edge(*aig_rhs, *aig_nid);
+            }
+            GraphIRNodeType::Op(Not(lhs)) => {
+                // Not Gate
+                let predecessors = gir
+                    .graph
+                    .neighbors_directed(i, petgraph::Incoming)
+                    .collect::<Vec<_>>();
+                assert_eq!(predecessors.len(), 1);
+                let aig_lhs = gir_aid_to_aig_nid.get(&predecessors[0]).unwrap();
+                let lhs_sid = aig.id_to_node.get_rev(&aig_lhs).unwrap();
+                let rhs_sid = aig.id_to_node.get_rev(&aig_lhs).unwrap();
+                *aig_inst = AigInstruction::And(
+                    SignalSource {
+                        idx: *lhs_sid,
+                        invert: true,
+                    },
+                    SignalSource {
+                        idx: *rhs_sid,
+                        invert: true,
+                    },
+                );
+                aig.add_edge(*aig_lhs, *aig_nid);
+            }
             GraphIRNodeType::Op(op) => {
-                todo!()
+                panic!(
+                    "Operations other than And, Or, and Not are not supported: {}",
+                    op
+                );
             }
             GraphIRNodeType::Wire => {
                 panic!("Wire node should have been removed");
