@@ -104,6 +104,5 @@ pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
             _ => {}
         }
     }
-
-    return Ok(aig);
+    Ok(aig)
 }
