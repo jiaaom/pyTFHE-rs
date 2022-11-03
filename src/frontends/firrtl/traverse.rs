@@ -1,8 +1,10 @@
 use crate::error::TraversalError;
-use crate::firrtl::ir::Expression::*;
-use crate::firrtl::ir::Type::*;
-use crate::firrtl::ir::{Circuit, Direction, Expression, Module, Port, Statement, Type, ID};
-use crate::firrtl::op::PrimOp::*;
+use crate::frontends::firrtl::ir::Expression::*;
+use crate::frontends::firrtl::ir::Type::*;
+use crate::frontends::firrtl::ir::{
+    Circuit, Direction, Expression, Module, Port, Statement, Type, ID,
+};
+use crate::frontends::firrtl::op::PrimOp::*;
 use num::bigint::BigInt;
 use tree_sitter::{Node, Tree};
 

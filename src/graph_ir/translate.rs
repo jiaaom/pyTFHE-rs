@@ -1,11 +1,11 @@
 use num::ToPrimitive;
 
 use crate::error::TranslateError;
-use crate::firrtl::ir::Expression::Ref;
-use crate::firrtl::ir::Module::ExtModule;
-use crate::firrtl::ir::Type::*;
-use crate::firrtl::ir::{Circuit, Expression, Module, Statement, ID};
-use crate::firrtl::op::PrimOp;
+use crate::frontends::firrtl::ir::Expression::Ref;
+use crate::frontends::firrtl::ir::Module::ExtModule;
+use crate::frontends::firrtl::ir::Type::*;
+use crate::frontends::firrtl::ir::{Circuit, Expression, Module, Statement, ID};
+use crate::frontends::firrtl::op::PrimOp;
 use crate::graph_ir::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 use uuid::Uuid;
 
@@ -349,13 +349,13 @@ pub fn translate_statement(
 }
 
 pub fn translate_module(module: Module) -> Result<ModuleGraph, TranslateError> {
-    fn translate_ports(mod_g: &mut ModuleGraph, ports: &Vec<crate::firrtl::ir::Port>) {
+    fn translate_ports(mod_g: &mut ModuleGraph, ports: &Vec<crate::frontends::firrtl::ir::Port>) {
         for port in ports {
             let port_node = GraphIRNode {
                 id: port.id.clone(),
                 node_type: match port.dir {
-                    crate::firrtl::ir::Direction::Input => GraphIRNodeType::Input,
-                    crate::firrtl::ir::Direction::Output => {
+                    crate::frontends::firrtl::ir::Direction::Input => GraphIRNodeType::Input,
+                    crate::frontends::firrtl::ir::Direction::Output => {
                         crate::graph_ir::graph_ir::GraphIRNodeType::Output
                     }
                 },

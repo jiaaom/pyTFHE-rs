@@ -2,7 +2,7 @@ use crate::backends::aiger::aiger::AigInstruction::Unknown;
 use crate::backends::aiger::aiger::{AigInstruction, AigerGraph, AigerGraphGen, SignalSource};
 use crate::common::bimap::BiHashMap;
 use crate::error::MapError;
-use crate::firrtl::op::PrimOp::*;
+use crate::frontends::firrtl::op::PrimOp::*;
 use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {

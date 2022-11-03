@@ -1,5 +1,5 @@
 use crate::error::MapError;
-use crate::firrtl::ir::Type::UInt;
+use crate::frontends::firrtl::ir::Type::UInt;
 use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph};
 
 pub fn clean_wires(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
@@ -22,6 +22,8 @@ pub fn clean_wires(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
                         .collect();
                     for s in successors {
                         mod_g.add_edge(unique_predecessor, s);
+                        mod_g.update_references(s, n, unique_predecessor);
+                        mod_g.update_references(unique_predecessor, n, s);
                     }
                     mod_g.remove_node(n);
                 } else if count > 1 {

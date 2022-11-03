@@ -1,4 +1,4 @@
-use crate::firrtl::op::PrimOp;
+use crate::frontends::firrtl::op::PrimOp;
 use num::bigint::BigInt;
 use std::fmt::Display;
 

@@ -3,9 +3,9 @@ extern crate core;
 pub mod backends;
 pub mod common;
 pub mod error;
-pub mod firrtl;
+pub mod frontends;
 pub mod graph_ir;
-pub mod map;
+pub mod passes;
 pub mod runner;
 mod tests;
 
@@ -18,5 +18,10 @@ use pyo3::prelude::*;
 fn tnfs(_py: Python<'_>, m: &PyModule) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(runner::scheduler::py_greedy_scheduler, m)?)
         .unwrap();
+    m.add_function(wrap_pyfunction!(
+        runner::lut_scheduler::py_lut_greedy_scheduler,
+        m
+    )?)
+    .unwrap();
     Ok(())
 }

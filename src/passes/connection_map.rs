@@ -1,4 +1,4 @@
-use crate::firrtl::ir::Type::UInt;
+use crate::frontends::firrtl::ir::Type::UInt;
 use crate::graph_ir::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn remove_wires(mod_g: &mut ModuleGraph) {

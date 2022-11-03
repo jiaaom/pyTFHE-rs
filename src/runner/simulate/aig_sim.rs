@@ -3,7 +3,7 @@ use std::borrow::Borrow;
 use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;
 
-use crate::runner::signal_state::{SignalState, WithBooleanLogic};
+use crate::runner::simulate::signal_state::{SignalState, WithBooleanLogic};
 use petgraph::visit::EdgeRef;
 
 pub fn get_to_compute(

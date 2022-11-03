@@ -1,5 +1,5 @@
 use crate::error::MapError;
-use crate::firrtl::op::PrimOp::*;
+use crate::frontends::firrtl::op::PrimOp::*;
 use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn get_gather_bits(mod_g: &ModuleGraph, gather_node: NodeIx) -> Result<Vec<NodeIx>, MapError> {
@@ -117,7 +117,7 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
             GraphIRNodeType::Op(Pad(_, _)) => todo!(),
             _ => {
                 return Err(MapError::new(
-                    "Cannot map node".to_string(),
+                    "Cannot passes node".to_string(),
                     node.id.to_string(),
                 ))
             }

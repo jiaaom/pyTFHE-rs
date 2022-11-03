@@ -85,3 +85,33 @@ impl MapError {
         self.message.clone()
     }
 }
+
+#[derive(Debug)]
+pub struct SimulationError {
+    message: String,
+}
+
+impl SimulationError {
+    pub fn new(message: String) -> Self {
+        Self { message }
+    }
+
+    pub fn fmt(&self) -> String {
+        format!("{}", self.message)
+    }
+}
+
+#[derive(Debug)]
+pub struct CheckError {
+    message: String,
+}
+
+impl CheckError {
+    pub fn new(message: String) -> Self {
+        Self { message }
+    }
+
+    pub fn fmt(&self) -> String {
+        format!("{}", self.message)
+    }
+}

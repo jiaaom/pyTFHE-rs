@@ -2,7 +2,7 @@ use crate::backends::aiger::aiger::AigInstruction::*;
 use crate::backends::aiger::aiger::{
     AigInstruction, AigerGraph, AigerGraphGen, SignalIx, SignalSource,
 };
-use crate::runner::aig_sim::get_to_compute;
+use crate::runner::simulate::aig_sim::get_to_compute;
 use pyo3::prelude::*;
 use std::collections::{HashMap, HashSet};
 

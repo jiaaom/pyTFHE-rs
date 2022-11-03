@@ -167,7 +167,7 @@ impl AigerGraphGen for AigerGraph {
 
     fn add_node(&mut self, id: SignalIx, inst: AigInstruction) -> NodeIx {
         let node = self.graph.add_node(id);
-        // check id not exist in map
+        // check id not exist in passes
         assert_eq!(self.id_map.contains_key(&id), false);
         assert_eq!(self.id_to_node.contains_key(&id), false);
         assert_eq!(self.id_to_node.contains_key_rev(&node), false);

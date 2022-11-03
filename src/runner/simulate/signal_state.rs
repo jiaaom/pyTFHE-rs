@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 use std::panic;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub enum SignalState<S: Clone + Debug> {
     Known { value: S },
     Unknown,

@@ -47,4 +47,12 @@ where
     pub fn is_empty(&self) -> bool {
         self.map.is_empty()
     }
+
+    pub fn reverse(&self) -> BiHashMap<V, K> {
+        let mut rev = BiHashMap::new();
+        for (k, v) in self.map.iter() {
+            rev.insert(v.clone(), k.clone());
+        }
+        rev
+    }
 }

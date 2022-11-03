@@ -6,14 +6,14 @@ use std::io::Write;
 
 use tnfs::backends::aiger::aig_map::aig_map;
 use tnfs::backends::aiger::aiger::AigerGraphGen;
-use tnfs::firrtl::traverse::traverse;
+use tnfs::frontends::firrtl::traverse::traverse;
 use tnfs::graph_ir::infer_type::infer_type;
 use tnfs::graph_ir::translate::translate_circuit;
-use tnfs::map::clean::clean_wires;
-use tnfs::map::connection_map::{connection_map, remove_wires};
-use tnfs::map::io_map::io_map;
-use tnfs::map::op_map::op_map;
-use tnfs::map::wire_map::wire_map;
+use tnfs::passes::clean::clean_wires;
+use tnfs::passes::connection_map::{connection_map, remove_wires};
+use tnfs::passes::io_map::io_map;
+use tnfs::passes::op_map::op_map;
+use tnfs::passes::wire_map::wire_map;
 
 /// TNFS Logic Synthesizer
 #[derive(Parser, Debug)]

@@ -1,6 +1,6 @@
 use crate::error::ProcessError;
-use crate::firrtl::ir::Type;
-use crate::firrtl::ir::Type::Unknown;
+use crate::frontends::firrtl::ir::Type;
+use crate::frontends::firrtl::ir::Type::Unknown;
 
 use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
 

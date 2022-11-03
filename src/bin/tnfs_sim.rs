@@ -3,8 +3,8 @@ use flate2::read::GzDecoder;
 use std::io::Read;
 use std::time::Instant;
 use tnfs::backends::aiger::aiger::{AigerGraph, AigerGraphGen};
-use tnfs::runner::aig_sim::aig_simulate;
-use tnfs::runner::fuzzing::generate_random_input;
+use tnfs::runner::simulate::aig_sim::aig_simulate;
+use tnfs::runner::simulate::fuzzing::generate_random_input;
 
 /// TNFS Simulator for Plaintext Simulation on TNFS Binary
 #[derive(Parser, Debug)]

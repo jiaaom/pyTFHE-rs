@@ -1,7 +1,8 @@
 use std::fmt;
 
-use crate::firrtl::ir::Type;
-use crate::firrtl::ir::Type::{Const, SInt, UInt};
+use crate::frontends::firrtl::ir::Type;
+use crate::frontends::firrtl::ir::Type::{Const, SInt, UInt};
+use crate::graph_ir::check::WithCheckReferences;
 use crate::graph_ir::graph_ir::NodeIx;
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Hash)]
@@ -357,5 +358,50 @@ impl PrimOp<NodeIx> {
             PrimOp::Orr(a) => PrimOp::Orr(if a == &orig { new } else { *a }),
             PrimOp::Xorr(a) => PrimOp::Xorr(if a == &orig { new } else { *a }),
         }
+    }
+}
+
+impl WithCheckReferences for PrimOp<NodeIx> {
+    fn reference_to_predecessors(&self) -> Vec<NodeIx> {
+        match self {
+            PrimOp::Add(a, b) => vec![*a, *b],
+            PrimOp::Sub(a, b) => vec![*a, *b],
+            PrimOp::Mul(a, b) => vec![*a, *b],
+            PrimOp::Div(a, b) => vec![*a, *b],
+            PrimOp::Rem(a, b) => vec![*a, *b],
+            PrimOp::Lt(a, b) => vec![*a, *b],
+            PrimOp::Leq(a, b) => vec![*a, *b],
+            PrimOp::Gt(a, b) => vec![*a, *b],
+            PrimOp::Geq(a, b) => vec![*a, *b],
+            PrimOp::Eq(a, b) => vec![*a, *b],
+            PrimOp::Neq(a, b) => vec![*a, *b],
+            PrimOp::Pad(a, b) => vec![*a, *b],
+            PrimOp::AsUInt(a, b) => vec![*a, *b],
+            PrimOp::AsSInt(a, b) => vec![*a, *b],
+            PrimOp::AsClock(a) => vec![*a],
+            PrimOp::AsAsyncReset(a) => vec![*a],
+            PrimOp::Shl(a, b) => vec![*a, *b],
+            PrimOp::Shr(a, b) => vec![*a, *b],
+            PrimOp::Dshl(a, b) => vec![*a, *b],
+            PrimOp::Dshr(a, b) => vec![*a, *b],
+            PrimOp::Cvt(a) => vec![*a],
+            PrimOp::Neg(a) => vec![*a],
+            PrimOp::Not(a) => vec![*a],
+            PrimOp::And(a, b) => vec![*a, *b],
+            PrimOp::Or(a, b) => vec![*a, *b],
+            PrimOp::Xor(a, b) => vec![*a, *b],
+            PrimOp::Andr(a) => vec![*a],
+            PrimOp::Orr(a) => vec![*a],
+            PrimOp::Xorr(a) => vec![*a],
+            PrimOp::Cat(a, b) => vec![*a, *b],
+            PrimOp::Bits(a, b, c) => vec![*a, *b],
+            PrimOp::Head(a, b) => vec![*a, *b],
+            PrimOp::Tail(a, b) => vec![*a, *b],
+            PrimOp::Mux(a, b, c) => vec![*a, *b, *c],
+        }
+    }
+
+    fn reference_to_successors(&self) -> Vec<NodeIx> {
+        todo!()
     }
 }

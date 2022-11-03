@@ -1,9 +1,9 @@
 use crate::error::MapError;
 
-use crate::firrtl::op::PrimOp;
+use crate::frontends::firrtl::op::PrimOp;
 use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
-use crate::map::gates_gen::GateGen;
-use crate::map::wire_map::{get_gather_bits, get_scatter_bits};
+use crate::passes::gates_gen::GateGen;
+use crate::passes::wire_map::{get_gather_bits, get_scatter_bits};
 
 /*
  * Nodes that will be mapped to gates and wires:
