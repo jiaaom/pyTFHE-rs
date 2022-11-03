@@ -1,9 +1,7 @@
 use clap::Parser;
-
 use std::fs;
 use std::fs::File;
 use std::io::Write;
-
 use tnfs::backends::aiger::aig_map::aig_map;
 use tnfs::backends::aiger::aiger::AigerGraphGen;
 use tnfs::frontends::firrtl::traverse::traverse;

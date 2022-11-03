@@ -1,4 +1,3 @@
-use crate::error::MapError;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use flate2::Compression;

@@ -1,6 +1,3 @@
-mod tnfs_sim;
-mod tnfs_syn;
-
 use clap::Parser;
 use flate2::write::GzEncoder;
 use flate2::Compression;

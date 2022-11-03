@@ -1,19 +1,15 @@
-use crate::backends::aiger::aiger::{AigerGraph, SignalIx};
 use crate::error::SimulationError;
-use crate::graph_ir::graph_ir::GraphIRNodeType::{Inst, Op};
+use crate::graph_ir::graph_ir::GraphIRNodeType::{Inst};
 use crate::graph_ir::graph_ir::{GraphIRNodeType, Instance, ModuleGraph, NodeIx};
-use crate::runner::simulate::aig_sim::get_to_compute;
 use crate::runner::simulate::signal_state::SignalState;
 use petgraph::visit::EdgeRef;
 use std::collections::{HashMap, HashSet};
-use std::os::linux::raw::stat;
 
 pub fn graph_ir_get_to_compute(
     aig: &ModuleGraph,
     ready_state: &mut HashMap<NodeIx, u8>,
     to_fire_nodes: HashSet<NodeIx>,
 ) -> Vec<NodeIx> {
-    // println!("to_fire_nodes: {:?}", to_fire_nodes);
     let mut successors: HashSet<NodeIx> = HashSet::new();
     // traverse all successors
     for signal in to_fire_nodes {
@@ -89,7 +85,6 @@ pub fn lut_sim(
         state.insert(*signal, *val);
     }
 
-    let counter = 0;
     let mut to_compute = graph_ir_get_to_compute(
         &mod_g,
         &mut ready_state,
@@ -117,6 +112,8 @@ pub fn lut_sim(
                         .collect();
                     assert_eq!(predecessors.len(), 1);
                     let unique_predecessor = predecessors[0].source();
+                    let pred_state = state[&unique_predecessor];
+                    state.insert(*n, pred_state);
                 }
                 _ => panic!("not implemented"),
             };

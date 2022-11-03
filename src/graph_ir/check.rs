@@ -57,10 +57,9 @@ impl WithCheckReferences for GraphIRNodeType {
             GraphIRNodeType::Wire => vec![],
             GraphIRNodeType::Register => vec![],
             GraphIRNodeType::Op(op) => op.reference_to_predecessors(),
-            GraphIRNodeType::Scatter(bits) => vec![],
+            GraphIRNodeType::Scatter(_) => vec![],
             GraphIRNodeType::Gather(bits) => bits.clone(),
             GraphIRNodeType::Inst(i) => i.reference_to_predecessors(),
-            _ => panic!("not implemented"),
         }
     }
 
@@ -71,11 +70,10 @@ impl WithCheckReferences for GraphIRNodeType {
             GraphIRNodeType::Constant(_) => vec![],
             GraphIRNodeType::Wire => vec![],
             GraphIRNodeType::Register => vec![],
-            GraphIRNodeType::Op(op) => vec![],
+            GraphIRNodeType::Op(_) => vec![],
             GraphIRNodeType::Scatter(bits) => bits.clone(),
-            GraphIRNodeType::Gather(bits) => vec![],
+            GraphIRNodeType::Gather(_) => vec![],
             GraphIRNodeType::Inst(i) => i.reference_to_successors(),
-            _ => panic!("not implemented"),
         }
     }
 }

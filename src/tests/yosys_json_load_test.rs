@@ -1,20 +1,16 @@
-<<<<<<< HEAD
 use crate::frontends::firrtl::ir::Module::Module;
 use crate::frontends::yosys::yosys_json::*;
 use crate::frontends::yosys::yosys_op_map::yosys_op_map;
 use crate::graph_ir::graph_ir::ModuleGraph;
 use crate::passes::clean::clean_wires;
 use crate::passes::io_map::io_map;
-use crate::backends::lut::lut::*;
-use crate::backends::lut::lut_graph_gen::*;
-use crate::backends::lut::yosys_json::Circuit;
 use std::fs;
 use std::process::exit;
+use crate::frontends::yosys::yosys::Circuit;
 
 #[test]
 fn yosys_json_load_test() {
     // read from add.aig to string
-<<<<<<< HEAD
     let json_str = fs::read_to_string("test_files/Adder.gates.json").expect("Unable to read file");
     let mut lut_graph = ModuleGraph::from_yosys_json(json_str);
     let dot = lut_graph.to_dot();

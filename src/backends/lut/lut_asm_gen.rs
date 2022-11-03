@@ -89,7 +89,7 @@ impl WithConvertToLUTAsm for ModuleGraph {
         // lut nodes
         for n in self.graph.node_indices() {
             let node = self.graph.node_weight(n).unwrap();
-            if let GraphIRNodeType::Inst(i) = &node.node_type {
+            if let GraphIRNodeType::Inst(_) = &node.node_type {
                 node_ix_to_idx.insert(n, next_idx(&mut counter));
             }
         }
@@ -155,7 +155,7 @@ impl WithConvertToLUTAsm for ModuleGraph {
                     let input_node_ix = mod_g.graph.add_node(input_node);
                     node_idx_to_ix.insert(i, input_node_ix);
                 }
-                LUTInstruction::LUT(idx0, idx1, lut) => {
+                LUTInstruction::LUT(_, _, lut) => {
                     let parameters: HashMap<String, String> =
                         [("lut".to_string(), lut.to_string())]
                             .iter()
@@ -189,12 +189,12 @@ impl WithConvertToLUTAsm for ModuleGraph {
         }
         for (i, ins) in asm.into_iter().enumerate() {
             match ins {
-                LUTInstruction::LUT(idx0, idx1, lut) => {
+                LUTInstruction::LUT(idx0, idx1, _) => {
                     let lut_node_ix = node_idx_to_ix.get(&i).unwrap();
                     let in_a_node_ix = node_idx_to_ix.get(&idx0).unwrap();
                     let in_b_node_ix = node_idx_to_ix.get(&idx1).unwrap();
                     // change node
-                    let mut lut_node = mod_g.graph.node_weight_mut(*lut_node_ix).unwrap();
+                    let lut_node = mod_g.graph.node_weight_mut(*lut_node_ix).unwrap();
                     if let GraphIRNodeType::Inst(inst) = &mut lut_node.node_type {
                         inst.inputs = vec![*in_a_node_ix, *in_b_node_ix];
                     }

@@ -3,9 +3,7 @@ use crate::frontends::firrtl::ir::Type::UInt;
 use crate::graph_ir::graph_ir::GraphIRNodeType::Inst;
 use crate::graph_ir::graph_ir::{GraphIRNode, Instance, ModuleGraph};
 use crate::passes::wire_map::{get_gather_bits, get_scatter_bits};
-use petgraph::data::DataMapMut;
 use std::collections::HashMap;
-use std::hash::Hash;
 
 fn gate_to_lut_bits(gate: String) -> u8 {
     match gate.as_str() {

@@ -40,3 +40,13 @@ name = "tnfs"
 #
 ## "cdylib" is necessary to produce a shared library for Python to import from.
 crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "tnfs_sim"
+path = "src/bin/tnfs_sim.rs"
+
+
+[[bin]]
+name = "tnfs_syn"
+path = "src/bin/tnfs_syn.rs"
+

@@ -1,19 +1,13 @@
-use crate::backends::aiger::aiger::{AigerGraph, SignalIx};
 use crate::backends::lut::lut_asm_gen::WithConvertToLUTAsm;
 use crate::common::bimap::BiHashMap;
 use crate::error::SimulationError;
-use crate::graph_ir::graph_ir::GraphIRNodeType::{Inst, Op};
+use crate::graph_ir::graph_ir::GraphIRNodeType::{Inst};
 use crate::graph_ir::graph_ir::{GraphIRNodeType, Instance, ModuleGraph, NodeIx};
 use crate::pyfunction;
-use crate::runner::scheduler::greedy_scheduler;
-use crate::runner::simulate::aig_sim::get_to_compute;
-use crate::runner::simulate::fuzzing::RandomInputGen;
 use crate::runner::simulate::lut_sim::graph_ir_get_to_compute;
 use crate::runner::simulate::signal_state::SignalState;
-use crate::runner::simulate::signal_state::SignalState::{Known, Unknown};
-use petgraph::visit::EdgeRef;
+use crate::runner::simulate::signal_state::SignalState::{*};
 use std::collections::{HashMap, HashSet};
-use std::os::linux::raw::stat;
 
 pub fn lut_greedy_scheduler(
     mod_g: &mut ModuleGraph,
@@ -52,7 +46,6 @@ pub fn lut_greedy_scheduler(
     }
     let input_nodes_set = input_nodes.collect::<HashSet<NodeIx>>();
 
-    let counter = 0;
     let mut to_compute = graph_ir_get_to_compute(&mod_g, &mut ready_state, input_nodes_set);
 
     let mut schedule = Vec::new();
@@ -85,7 +78,8 @@ pub fn lut_greedy_scheduler(
                         .edges_directed(*n, petgraph::Direction::Incoming)
                         .collect();
                     assert_eq!(predecessors.len(), 1);
-                    let unique_predecessor = predecessors[0].source();
+                    // let unique_predecessor = predecessors[0].source();
+                    // todo: Add Output Nodes Handling
                 }
                 _ => panic!("not implemented"),
             };
@@ -103,7 +97,7 @@ pub fn lut_greedy_scheduler(
 
 #[pyfunction]
 pub fn py_lut_greedy_scheduler(aig_bytes: Vec<u8>) -> Vec<Vec<(usize, usize, usize, u64)>> {
-    let mut mod_g_with_map = ModuleGraph::from_lut_asm_bytes(&*aig_bytes);
+    let mod_g_with_map = ModuleGraph::from_lut_asm_bytes(&*aig_bytes);
     let mut mod_g = mod_g_with_map.mod_g;
     let node_ix_map = mod_g_with_map.node_ix_map;
     let schedule = lut_greedy_scheduler(&mut mod_g, node_ix_map).unwrap();

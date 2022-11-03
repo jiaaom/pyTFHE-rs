@@ -1,10 +1,7 @@
-use crate::backends::aiger::aiger::SignalIx;
 use crate::frontends::firrtl::ir::Type::UInt;
 use crate::frontends::yosys::yosys::Circuit;
 use crate::graph_ir::graph_ir::GraphIRNodeType::{Gather, Input, Inst, Scatter};
-use crate::graph_ir::graph_ir::{GraphIRNode, Instance, ModuleGraph, NodeIx, NodeIxDatatype};
-use petgraph::stable_graph::StableDiGraph;
-use petgraph::visit::Walker;
+use crate::graph_ir::graph_ir::{GraphIRNode, Instance, ModuleGraph, NodeIx};
 use std::collections::HashMap;
 
 pub trait FromYosysJson {
@@ -65,7 +62,7 @@ impl FromYosysJson for ModuleGraph {
             let input_gathers: Vec<_> = input_port_names
                 .iter()
                 .enumerate()
-                .map(|(i, p)| {
+                .map(|(_, p)| {
                     let inputs = cell.connections.get(p).unwrap().clone();
                     let input_nodes = inputs
                         .iter()
@@ -88,7 +85,7 @@ impl FromYosysJson for ModuleGraph {
             let output_scatters: Vec<_> = output_port_names
                 .iter()
                 .enumerate()
-                .map(|(i, p)| {
+                .map(|(_, p)| {
                     let outputs = cell.connections.get("Y").unwrap().clone();
                     let output_nodes = outputs
                         .iter()

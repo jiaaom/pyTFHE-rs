@@ -394,7 +394,7 @@ impl WithCheckReferences for PrimOp<NodeIx> {
             PrimOp::Orr(a) => vec![*a],
             PrimOp::Xorr(a) => vec![*a],
             PrimOp::Cat(a, b) => vec![*a, *b],
-            PrimOp::Bits(a, b, c) => vec![*a, *b],
+            PrimOp::Bits(a, b, c) => vec![*a, *b, *c],
             PrimOp::Head(a, b) => vec![*a, *b],
             PrimOp::Tail(a, b) => vec![*a, *b],
             PrimOp::Mux(a, b, c) => vec![*a, *b, *c],
