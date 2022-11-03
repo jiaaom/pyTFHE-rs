@@ -1,6 +1,5 @@
 use crate::backends::lut::lut_map::lut_map;
 use crate::frontends::yosys::yosys_json::FromYosysJson;
-use crate::frontends::yosys::yosys_op_map::yosys_op_map;
 use crate::graph_ir::check::check_reference_ok;
 use crate::graph_ir::graph_ir::ModuleGraph;
 use crate::passes::clean::clean_wires;

@@ -2,7 +2,7 @@ use clap::Parser;
 use flate2::read::GzDecoder;
 use std::io::Read;
 use std::time::Instant;
-use tnfs::backends::aiger::aiger::{AigerGraph, AigerGraphGen};
+use tnfs::backends::aiger::aiger_data_structure::{AigerGraph, AigerGraphGen};
 use tnfs::runner::simulate::aig_sim::aig_simulate;
 use tnfs::runner::simulate::fuzzing::generate_random_input;
 

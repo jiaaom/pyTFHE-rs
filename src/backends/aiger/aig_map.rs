@@ -1,5 +1,7 @@
-use crate::backends::aiger::aiger::AigInstruction::Unknown;
-use crate::backends::aiger::aiger::{AigInstruction, AigerGraph, AigerGraphGen, SignalSource};
+use crate::backends::aiger::aiger_data_structure::AigInstruction::Unknown;
+use crate::backends::aiger::aiger_data_structure::{
+    AigInstruction, AigerGraph, AigerGraphGen, SignalSource,
+};
 use crate::common::bimap::BiHashMap;
 use crate::error::MapError;
 use crate::frontends::firrtl::op::PrimOp::*;
@@ -25,9 +27,9 @@ pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
     for i in node_indices {
         let node = gir.node_weight(i).unwrap().clone();
         let aig_nid = gir_aid_to_aig_nid.get(&i).unwrap();
-        let aig_sid = aig.id_to_node.get_rev(&aig_nid).unwrap();
+        let aig_sid = aig.id_to_node.get_rev(aig_nid).unwrap();
 
-        let aig_inst = aig.id_map.get_mut(&aig_sid).unwrap();
+        let aig_inst = aig.id_map.get_mut(aig_sid).unwrap();
         match node.node_type {
             GraphIRNodeType::Input => {
                 *aig_inst = AigInstruction::Input;
@@ -39,7 +41,7 @@ pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
                     .next()
                     .unwrap();
                 let aig_pred = gir_aid_to_aig_nid.get(&unique_pred).unwrap();
-                let pred_sid = aig.id_to_node.get_rev(&aig_pred).unwrap();
+                let pred_sid = aig.id_to_node.get_rev(aig_pred).unwrap();
                 *aig_inst = AigInstruction::Output(SignalSource {
                     idx: *pred_sid,
                     invert: false,
@@ -55,8 +57,8 @@ pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
                 assert_eq!(predecessors.len(), 2);
                 let aig_lhs = gir_aid_to_aig_nid.get(&predecessors[0]).unwrap();
                 let aig_rhs = gir_aid_to_aig_nid.get(&predecessors[1]).unwrap();
-                let lhs_sid = aig.id_to_node.get_rev(&aig_lhs).unwrap();
-                let rhs_sid = aig.id_to_node.get_rev(&aig_rhs).unwrap();
+                let lhs_sid = aig.id_to_node.get_rev(aig_lhs).unwrap();
+                let rhs_sid = aig.id_to_node.get_rev(aig_rhs).unwrap();
                 *aig_inst = AigInstruction::And(
                     SignalSource {
                         idx: *lhs_sid,
@@ -78,8 +80,8 @@ pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
                     .collect::<Vec<_>>();
                 assert_eq!(predecessors.len(), 1);
                 let aig_lhs = gir_aid_to_aig_nid.get(&predecessors[0]).unwrap();
-                let lhs_sid = aig.id_to_node.get_rev(&aig_lhs).unwrap();
-                let rhs_sid = aig.id_to_node.get_rev(&aig_lhs).unwrap();
+                let lhs_sid = aig.id_to_node.get_rev(aig_lhs).unwrap();
+                let rhs_sid = aig.id_to_node.get_rev(aig_lhs).unwrap();
                 *aig_inst = AigInstruction::And(
                     SignalSource {
                         idx: *lhs_sid,

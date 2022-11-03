@@ -1,10 +1,8 @@
-use crate::backends::aiger::aiger::AigerGraphGen;
 use crate::runner::scheduler::greedy_scheduler;
 use flate2::read::GzDecoder;
-use std::collections::HashMap;
+
 use std::fs;
 
-use crate::backends::lut::lut_asm_gen::WithConvertToLUTAsm;
 use crate::backends::lut::lut_map::lut_map;
 use crate::common::bimap::BiHashMap;
 use crate::common::compression::read_compressed;
@@ -13,8 +11,6 @@ use crate::graph_ir::graph_ir::{ModuleGraph, NodeIx};
 use crate::passes::clean::clean_wires;
 use crate::passes::io_map::io_map;
 use crate::runner::lut_scheduler::{lut_greedy_scheduler, py_lut_greedy_scheduler};
-use crate::runner::simulate::fuzzing::RandomInputGen;
-use crate::runner::simulate::lut_sim::lut_sim;
 use std::io::Read;
 
 #[test]
@@ -39,7 +35,6 @@ fn test_lut_scheduler() {
     io_map(&mut mod_g).unwrap();
     clean_wires(&mut mod_g).unwrap();
 
-    let input_map = mod_g.generate_random_input();
     let mut dummy_node_id_map: BiHashMap<NodeIx, usize> = BiHashMap::new();
     for nid in mod_g.graph.node_indices() {
         dummy_node_id_map.insert(nid, nid.index());

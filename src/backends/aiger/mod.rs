@@ -1,2 +1,2 @@
 pub mod aig_map;
-pub mod aiger;
+pub mod aiger_data_structure;

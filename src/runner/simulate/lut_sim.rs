@@ -1,5 +1,5 @@
 use crate::error::SimulationError;
-use crate::graph_ir::graph_ir::GraphIRNodeType::{Inst};
+use crate::graph_ir::graph_ir::GraphIRNodeType::Inst;
 use crate::graph_ir::graph_ir::{GraphIRNodeType, Instance, ModuleGraph, NodeIx};
 use crate::runner::simulate::signal_state::SignalState;
 use petgraph::visit::EdgeRef;
@@ -39,7 +39,7 @@ fn lookup(in_a: SignalState<bool>, in_b: SignalState<bool>, lut: u64) -> SignalS
     let o00: bool = (lut >> 3) != 0;
     let o01 = (lut >> 2) != 0;
     let o10 = (lut >> 1) != 0;
-    let o11 = (lut >> 0) != 0;
+    let o11 = lut != 0;
     match (in_a, in_b) {
         (SignalState::Known { value: a }, SignalState::Known { value: b }) => {
             if a && b {
@@ -86,7 +86,7 @@ pub fn lut_sim(
     }
 
     let mut to_compute = graph_ir_get_to_compute(
-        &mod_g,
+        mod_g,
         &mut ready_state,
         input_states.keys().cloned().collect(),
     );
@@ -119,7 +119,7 @@ pub fn lut_sim(
             };
         }
         to_compute = graph_ir_get_to_compute(
-            &mod_g,
+            mod_g,
             &mut ready_state,
             to_compute.clone().into_iter().collect(),
         );

@@ -1,5 +1,5 @@
-use crate::backends::aiger::aiger::AigInstruction::*;
-use crate::backends::aiger::aiger::{
+use crate::backends::aiger::aiger_data_structure::AigInstruction::*;
+use crate::backends::aiger::aiger_data_structure::{
     AigInstruction, AigerGraph, AigerGraphGen, SignalIx, SignalSource,
 };
 use crate::runner::simulate::aig_sim::get_to_compute;

@@ -3,8 +3,8 @@ use flate2::write::GzEncoder;
 use flate2::Compression;
 use std::fs;
 
+use ::tnfs::backends::aiger::aiger_data_structure::{AigerGraph, AigerGraphGen};
 use std::io::Write;
-use ::tnfs::backends::aiger::aiger::{AigerGraph, AigerGraphGen};
 
 /// TNFS Assembler that turns an Aiger file into a TNFS binary
 #[derive(Parser, Debug)]

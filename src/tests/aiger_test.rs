@@ -1,4 +1,4 @@
-use crate::backends::aiger::aiger::{AigerGraph, AigerGraphGen};
+use crate::backends::aiger::aiger_data_structure::{AigerGraph, AigerGraphGen};
 use std::fs;
 
 #[test]

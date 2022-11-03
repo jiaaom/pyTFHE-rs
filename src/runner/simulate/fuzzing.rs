@@ -1,4 +1,4 @@
-use crate::backends::aiger::aiger::SignalIx;
+use crate::backends::aiger::aiger_data_structure::SignalIx;
 use crate::graph_ir::graph_ir::GraphIRNodeType::Input;
 use crate::graph_ir::graph_ir::{ModuleGraph, NodeIx};
 use crate::runner::simulate::signal_state::{SignalState, WithBooleanLogic};
@@ -34,11 +34,8 @@ impl RandomInputGen<NodeIx, bool> for ModuleGraph {
         for node in self.graph.node_indices() {
             // if node is an input, generate a random value
             let node_weight = self.graph.node_weight(node).unwrap();
-            match &node_weight.node_type {
-                Input => {
-                    input_map.insert(node, SignalState::imm(rand::random()));
-                }
-                _ => {}
+            if node_weight.node_type == Input {
+                input_map.insert(node, SignalState::imm(rand::random()));
             }
         }
         input_map

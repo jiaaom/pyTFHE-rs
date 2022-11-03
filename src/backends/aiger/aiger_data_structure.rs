@@ -66,8 +66,7 @@ impl AigInstruction {
             AigInstruction::Output(s) => {
                 let lhs = (!1_usize).to_be_bytes().to_vec();
                 let rhs = s.to_bin();
-                let out = [lhs, rhs].concat();
-                out
+                [lhs, rhs].concat()
             }
             AigInstruction::And(s1, s2) => {
                 let lhs = s1.to_bin();
