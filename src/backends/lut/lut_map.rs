@@ -13,6 +13,9 @@ fn gate_to_lut_bits(gate: String) -> u8 {
         "$_NAND_" => 0b1110,
         "$_NOR_" => 0b1000,
         "$_XNOR_" => 0b1001,
+        "$_ORNOT_" => 0b1010,
+        "$_ANDNOT_" => 0b0100,
+        "$_NOT_" => 0b0010,
         _ => panic!("Unknown gate type: {}", gate),
     }
 }
@@ -36,7 +39,12 @@ pub fn lut_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
         };
         let lut_bits = gate_to_lut_bits(inst.instance_name.clone());
         let in_a_vec = get_gather_bits(mod_g, inst.inputs[0])?;
-        let in_b_vec = get_gather_bits(mod_g, inst.inputs[1])?;
+        let in_b_vec = if inst.inputs.len() == 1 {
+            get_gather_bits(mod_g, inst.inputs[0])?
+        } else {
+            get_gather_bits(mod_g, inst.inputs[1])?
+        };
+        // let in_b_vec = get_gather_bits(mod_g, inst.inputs[1])?;
         let out_vec = get_scatter_bits(mod_g, inst.outputs[0])?;
         assert_eq!(in_a_vec.len(), 1);
         assert_eq!(in_b_vec.len(), 1);

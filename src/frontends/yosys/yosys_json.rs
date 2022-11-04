@@ -10,6 +10,8 @@ pub trait FromYosysJson {
 
 impl FromYosysJson for ModuleGraph {
     fn from_yosys_json(json_str: String) -> ModuleGraph {
+        let json_str = json_str.replace("\"0\"", "0");
+        let json_str = json_str.replace("\"x\"", "0");
         let c: Circuit = serde_json::from_str(&json_str).unwrap();
         let module_names = c.modules.keys().collect::<Vec<_>>();
         assert_eq!(module_names.len(), 1);
