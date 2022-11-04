@@ -94,16 +94,16 @@ pub fn wire_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
     let node_to_map = mod_g
         .graph
         .node_indices()
-        .filter_map(|n| {
-            let node = mod_g.graph.node_weight(n).unwrap();
-            match node.clone().node_type {
-                GraphIRNodeType::Op(Tail(_, _)) => Some(n),
-                GraphIRNodeType::Op(Head(_, _)) => Some(n),
-                GraphIRNodeType::Op(Bits(_, _, _)) => Some(n),
-                GraphIRNodeType::Op(Cat(..)) => Some(n),
-                GraphIRNodeType::Op(Pad(_, _)) => Some(n),
-                _ => None,
-            }
+        .filter(|n| {
+            let node = mod_g.graph.node_weight(*n).unwrap();
+            matches!(
+                node.clone().node_type,
+                GraphIRNodeType::Op(Tail(_, _))
+                    | GraphIRNodeType::Op(Head(_, _))
+                    | GraphIRNodeType::Op(Bits(_, _, _))
+                    | GraphIRNodeType::Op(Cat(..))
+                    | GraphIRNodeType::Op(Pad(_, _))
+            )
         })
         .collect::<Vec<NodeIx>>();
 

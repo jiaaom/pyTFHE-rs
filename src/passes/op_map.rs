@@ -77,12 +77,9 @@ pub fn op_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
     let node_to_map: Vec<NodeIx> = mod_g
         .graph
         .node_indices()
-        .filter_map(|n| {
-            let node = mod_g.graph.node_weight(n).unwrap().clone();
-            match node.node_type {
-                GraphIRNodeType::Op(_) => Some(n),
-                _ => None,
-            }
+        .filter(|n| {
+            let node = mod_g.graph.node_weight(*n).unwrap().clone();
+            matches!(node.node_type, GraphIRNodeType::Op(_))
         })
         .collect();
 

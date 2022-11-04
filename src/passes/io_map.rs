@@ -69,9 +69,11 @@ pub fn io_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
     let gather_nodes = mod_g
         .graph
         .node_indices()
-        .filter(|n| match mod_g.node_weight(*n).unwrap().node_type {
-            GraphIRNodeType::Gather(_) => true,
-            _ => false,
+        .filter(|n| {
+            matches!(
+                mod_g.node_weight(*n).unwrap().node_type,
+                GraphIRNodeType::Gather(_)
+            )
         })
         .collect::<Vec<NodeIx>>();
     for i in gather_nodes {
