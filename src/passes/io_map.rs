@@ -1,7 +1,7 @@
 use crate::error::MapError;
 use crate::frontends::firrtl::ir::Type::UInt;
-use crate::graph_ir::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 use crate::passes::wire_map::{get_gather_bits, get_scatter_bits};
+use crate::translate::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn io_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
     let input_nodes = mod_g

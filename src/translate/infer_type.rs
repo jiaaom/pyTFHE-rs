@@ -2,7 +2,7 @@ use crate::error::ProcessError;
 use crate::frontends::firrtl::ir::Type;
 use crate::frontends::firrtl::ir::Type::Unknown;
 
-use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::translate::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
     // iterate through nodes
@@ -10,12 +10,9 @@ pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
         mod_g
             .graph
             .node_indices()
-            .filter_map(|n| {
-                let node = mod_g.graph.node_weight(n).unwrap().clone();
-                match node.tpe {
-                    Unknown => Some(n),
-                    _ => None,
-                }
+            .filter(|n| {
+                let node = mod_g.graph.node_weight(*n).unwrap().clone();
+                matches!(node.tpe, Unknown)
             })
             .collect()
     }

@@ -1,9 +1,9 @@
 use crate::error::MapError;
 use crate::frontends::firrtl::ir::Type::UInt;
 use crate::frontends::firrtl::op::PrimOp;
-use crate::graph_ir::graph_ir::GraphIRNodeType::{Inst, Op};
-use crate::graph_ir::graph_ir::{GraphIRNode, ModuleGraph, NodeIx};
 use crate::passes::wire_map::{get_gather_bits, get_scatter_bits};
+use crate::translate::graph_ir::GraphIRNodeType::{Inst, Op};
+use crate::translate::graph_ir::{GraphIRNode, ModuleGraph, NodeIx};
 
 pub fn yosys_gate_to_op_node(
     mod_g: &mut ModuleGraph,
@@ -90,10 +90,7 @@ pub fn yosys_op_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
         .node_indices()
         .filter(|n| {
             let node = mod_g.node_weight(*n).unwrap();
-            match node.node_type {
-                Inst(_) => true,
-                _ => false,
-            }
+            matches!(node.node_type, Inst(_))
         })
         .collect();
     for i in inst_nodes.iter() {

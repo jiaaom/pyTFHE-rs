@@ -7,10 +7,10 @@ use crate::backends::lut::lut_map::lut_map;
 use crate::common::bimap::BiHashMap;
 use crate::common::compression::read_compressed;
 use crate::frontends::yosys::yosys_json::FromYosysJson;
-use crate::graph_ir::graph_ir::{ModuleGraph, NodeIx};
 use crate::passes::clean::clean_wires;
 use crate::passes::io_map::io_map;
 use crate::runner::lut_scheduler::{lut_greedy_scheduler, py_lut_greedy_scheduler};
+use crate::translate::graph_ir::{ModuleGraph, NodeIx};
 use std::io::Read;
 
 #[test]

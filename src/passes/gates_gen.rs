@@ -1,7 +1,7 @@
 use crate::frontends::firrtl::ir::Type;
 use crate::frontends::firrtl::op::PrimOp;
-use crate::graph_ir::graph_ir::GraphIRNodeType::Constant;
-use crate::graph_ir::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::translate::graph_ir::GraphIRNodeType::Constant;
+use crate::translate::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 use num::BigInt;
 
 pub trait GateGen {

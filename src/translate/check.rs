@@ -1,5 +1,5 @@
 use crate::error::CheckError;
-use crate::graph_ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::translate::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
 use petgraph::graph::{NodeIndex, UnGraph};
 use petgraph::visit::Dfs;
 use petgraph::{Directed, Graph};

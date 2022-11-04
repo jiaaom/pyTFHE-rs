@@ -1,7 +1,7 @@
 use crate::backends::aiger::aiger_data_structure::SignalIx;
-use crate::graph_ir::graph_ir::GraphIRNodeType::Input;
-use crate::graph_ir::graph_ir::{ModuleGraph, NodeIx};
 use crate::runner::simulate::signal_state::{SignalState, WithBooleanLogic};
+use crate::translate::graph_ir::GraphIRNodeType::Input;
+use crate::translate::graph_ir::{ModuleGraph, NodeIx};
 use std::collections::HashMap;
 use std::fmt::Debug;
 

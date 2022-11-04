@@ -1,7 +1,7 @@
 use crate::frontends::firrtl::ir::Type::UInt;
-use crate::frontends::yosys::yosys::Circuit;
-use crate::graph_ir::graph_ir::GraphIRNodeType::{Gather, Input, Inst, Scatter};
-use crate::graph_ir::graph_ir::{GraphIRNode, Instance, ModuleGraph, NodeIx};
+use crate::frontends::yosys::rtlil::Circuit;
+use crate::translate::graph_ir::GraphIRNodeType::{Gather, Input, Inst, Scatter};
+use crate::translate::graph_ir::{GraphIRNode, Instance, ModuleGraph, NodeIx};
 use std::collections::HashMap;
 
 pub trait FromYosysJson {
@@ -28,7 +28,7 @@ impl FromYosysJson for ModuleGraph {
                 let wire_node = GraphIRNode {
                     id: b_name,
                     tpe: UInt(1),
-                    node_type: crate::graph_ir::graph_ir::GraphIRNodeType::Wire,
+                    node_type: crate::translate::graph_ir::GraphIRNodeType::Wire,
                 };
                 let wire_node_ix = mod_g.add_node(wire_node);
                 // add to net_namespace
@@ -66,7 +66,7 @@ impl FromYosysJson for ModuleGraph {
                     let inputs = cell.connections.get(p).unwrap().clone();
                     let input_nodes = inputs
                         .iter()
-                        .map(|i| net_namespace.get(i).unwrap().clone())
+                        .map(|i| *net_namespace.get(i).unwrap())
                         .collect::<Vec<_>>();
                     let gather_width = input_nodes.len();
                     let gather_node = GraphIRNode {
@@ -89,7 +89,7 @@ impl FromYosysJson for ModuleGraph {
                     let outputs = cell.connections.get("Y").unwrap().clone();
                     let output_nodes = outputs
                         .iter()
-                        .map(|i| net_namespace.get(i).unwrap().clone())
+                        .map(|i| *net_namespace.get(i).unwrap())
                         .collect::<Vec<_>>();
                     let scatter_width = output_nodes.len();
                     let scatter_node = GraphIRNode {
@@ -138,14 +138,14 @@ impl FromYosysJson for ModuleGraph {
                 "output" => GraphIRNode {
                     id: port_name.clone(),
                     tpe: UInt(width as u64),
-                    node_type: crate::graph_ir::graph_ir::GraphIRNodeType::Output,
+                    node_type: crate::translate::graph_ir::GraphIRNodeType::Output,
                 },
                 _ => panic!("Only input and output ports are supported"),
             };
             let bits_node: Vec<_> = port
                 .bits
                 .iter()
-                .map(|b| net_namespace.get(&b).unwrap().clone())
+                .map(|b| *net_namespace.get(b).unwrap())
                 .collect();
             let port_node_ix = mod_g.add_node(port_node_ir);
             match port.direction.as_str() {
@@ -153,7 +153,7 @@ impl FromYosysJson for ModuleGraph {
                     let scatter_node = GraphIRNode {
                         id: format!("{}_scatter", port_name),
                         tpe: UInt(1),
-                        node_type: crate::graph_ir::graph_ir::GraphIRNodeType::Scatter(
+                        node_type: crate::translate::graph_ir::GraphIRNodeType::Scatter(
                             bits_node.clone(),
                         ),
                     };
@@ -168,7 +168,7 @@ impl FromYosysJson for ModuleGraph {
                     let gather_node = GraphIRNode {
                         id: format!("{}_gather", port_name),
                         tpe: UInt(1),
-                        node_type: crate::graph_ir::graph_ir::GraphIRNodeType::Gather(
+                        node_type: crate::translate::graph_ir::GraphIRNodeType::Gather(
                             bits_node.clone(),
                         ),
                     };

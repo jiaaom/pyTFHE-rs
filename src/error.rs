@@ -34,7 +34,7 @@ impl TranslateError {
     }
 
     pub fn fmt(&self) -> String {
-        format!("{}", self.message)
+        self.message.to_string()
     }
 }
 
@@ -97,7 +97,7 @@ impl SimulationError {
     }
 
     pub fn fmt(&self) -> String {
-        format!("{}", self.message)
+        self.message.to_string()
     }
 }
 
@@ -112,6 +112,6 @@ impl CheckError {
     }
 
     pub fn fmt(&self) -> String {
-        format!("{}", self.message)
+        self.message.to_string()
     }
 }

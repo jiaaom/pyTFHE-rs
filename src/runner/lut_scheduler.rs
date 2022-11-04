@@ -1,12 +1,12 @@
 use crate::backends::lut::lut_asm_gen::WithConvertToLUTAsm;
 use crate::common::bimap::BiHashMap;
 use crate::error::SimulationError;
-use crate::graph_ir::graph_ir::GraphIRNodeType::Inst;
-use crate::graph_ir::graph_ir::{GraphIRNodeType, Instance, ModuleGraph, NodeIx};
 use crate::pyfunction;
 use crate::runner::simulate::lut_sim::graph_ir_get_to_compute;
 use crate::runner::simulate::signal_state::SignalState;
 use crate::runner::simulate::signal_state::SignalState::*;
+use crate::translate::graph_ir::GraphIRNodeType::Inst;
+use crate::translate::graph_ir::{GraphIRNodeType, Instance, ModuleGraph, NodeIx};
 use std::collections::{HashMap, HashSet};
 
 type LUTSchedule = Vec<Vec<(usize, usize, usize, u64)>>;

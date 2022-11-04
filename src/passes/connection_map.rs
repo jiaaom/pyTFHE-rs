@@ -1,27 +1,27 @@
 use crate::frontends::firrtl::ir::Type::UInt;
-use crate::graph_ir::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::translate::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn remove_wires(mod_g: &mut ModuleGraph) {
     let to_rm_indices: Vec<NodeIx> = mod_g
         .graph
         .node_indices()
-        .filter_map(|n| {
-            let node = mod_g.graph.node_weight(n).unwrap().clone();
+        .filter(|n| {
+            let node = mod_g.graph.node_weight(*n).unwrap().clone();
             match node.node_type {
-                GraphIRNodeType::Wire => Some(n),
-                _ => None,
+                GraphIRNodeType::Wire => true,
+                _ => false,
             }
         })
         .collect();
     let to_rm_nodes: Vec<NodeIx> = to_rm_indices
         .into_iter()
-        .filter_map(|n| {
-            let node = mod_g.graph.node_weight(n).unwrap().clone();
+        .filter(|n| {
+            let node = mod_g.graph.node_weight(*n).unwrap().clone();
             match node.node_type {
                 GraphIRNodeType::Wire => {
                     let pred_nodes: Vec<NodeIx> = mod_g
                         .graph
-                        .neighbors_directed(n, petgraph::Incoming)
+                        .neighbors_directed(*n, petgraph::Incoming)
                         .collect();
                     assert_eq!(
                         pred_nodes.len(),
@@ -33,15 +33,15 @@ pub fn remove_wires(mod_g: &mut ModuleGraph) {
                     let pred_node = pred_nodes[0];
                     let succ_nodes: Vec<NodeIx> = mod_g
                         .graph
-                        .neighbors_directed(n, petgraph::Outgoing)
+                        .neighbors_directed(*n, petgraph::Outgoing)
                         .collect();
-                    mod_g.update_successors_reference(n, n, pred_node);
+                    mod_g.update_successors_reference(*n, *n, pred_node);
                     succ_nodes.iter().for_each(|succ_node| {
                         mod_g.add_edge(pred_node, *succ_node);
                     });
-                    Some(n)
+                    true
                 }
-                _ => None,
+                _ => false,
             }
         })
         .collect();

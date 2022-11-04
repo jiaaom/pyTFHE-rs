@@ -2,11 +2,11 @@ use crate::backends::lut::lut_asm_gen::WithConvertToLUTAsm;
 use crate::backends::lut::lut_map::lut_map;
 use crate::common::compression::{read_compressed, write_compressed};
 use crate::frontends::yosys::yosys_json::FromYosysJson;
-use crate::graph_ir::graph_ir::ModuleGraph;
 use crate::passes::clean::clean_wires;
 use crate::passes::io_map::io_map;
 use crate::runner::simulate::fuzzing::RandomInputGen;
 use crate::runner::simulate::lut_sim::lut_sim;
+use crate::translate::graph_ir::ModuleGraph;
 use std::fs;
 
 #[test]

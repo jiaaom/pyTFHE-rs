@@ -1,8 +1,8 @@
-use crate::frontends::yosys::yosys::Circuit;
+use crate::frontends::yosys::rtlil::Circuit;
 use crate::frontends::yosys::yosys_json::*;
 use crate::frontends::yosys::yosys_op_map::yosys_op_map;
-use crate::graph_ir::graph_ir::ModuleGraph;
 use crate::passes::io_map::io_map;
+use crate::translate::graph_ir::ModuleGraph;
 use std::fs;
 
 #[test]

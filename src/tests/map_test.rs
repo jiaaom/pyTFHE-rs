@@ -2,14 +2,14 @@ use crate::frontends::firrtl::traverse::traverse;
 
 use crate::backends::lut::lut_map::lut_map;
 use crate::frontends::yosys::yosys_json::FromYosysJson;
-use crate::graph_ir::graph_ir::ModuleGraph;
-use crate::graph_ir::infer_type::infer_type;
-use crate::graph_ir::translate::translate_circuit;
 use crate::passes::clean::clean_wires;
 use crate::passes::connection_map::{connection_map, remove_wires};
 use crate::passes::io_map::io_map;
 use crate::passes::op_map::op_map;
 use crate::passes::wire_map::wire_map;
+use crate::translate::graph_ir::ModuleGraph;
+use crate::translate::infer_type::infer_type;
+use crate::translate::translate::translate_circuit;
 use petgraph::dot::{Config, Dot};
 use std::fs;
 use std::fs::File;

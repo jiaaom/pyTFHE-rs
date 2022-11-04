@@ -1,6 +1,6 @@
 use crate::common::bimap::BiHashMap;
 use crate::frontends::firrtl::ir::Type::UInt;
-use crate::graph_ir::graph_ir::{GraphIRNode, GraphIRNodeType, Instance, ModuleGraph, NodeIx};
+use crate::translate::graph_ir::{GraphIRNode, GraphIRNodeType, Instance, ModuleGraph, NodeIx};
 use std::collections::HashMap;
 use uuid::Uuid;
 
@@ -24,7 +24,7 @@ impl WithConvertToBytes for LUTInstruction {
             LUTInstruction::Input => (!0, !0),
             LUTInstruction::Output(idx) => (!0, *idx << 2),
             LUTInstruction::LUT(idx0, idx1, lut) => {
-                assert!(*lut < 16 as u32);
+                assert!(*lut < 16_u32);
                 let lut_0_1 = lut >> 2;
                 let lut_2_3 = lut % 4;
                 let lhs = (idx0 << 2) + lut_2_3 as usize;
@@ -188,20 +188,17 @@ impl WithConvertToLUTAsm for ModuleGraph {
             }
         }
         for (i, ins) in asm.into_iter().enumerate() {
-            match ins {
-                LUTInstruction::LUT(idx0, idx1, _) => {
-                    let lut_node_ix = node_idx_to_ix.get(&i).unwrap();
-                    let in_a_node_ix = node_idx_to_ix.get(&idx0).unwrap();
-                    let in_b_node_ix = node_idx_to_ix.get(&idx1).unwrap();
-                    // change node
-                    let lut_node = mod_g.graph.node_weight_mut(*lut_node_ix).unwrap();
-                    if let GraphIRNodeType::Inst(inst) = &mut lut_node.node_type {
-                        inst.inputs = vec![*in_a_node_ix, *in_b_node_ix];
-                    }
-                    mod_g.add_edge(*in_a_node_ix, *lut_node_ix);
-                    mod_g.add_edge(*in_b_node_ix, *lut_node_ix);
+            if let LUTInstruction::LUT(idx0, idx1, _) = ins {
+                let lut_node_ix = node_idx_to_ix.get(&i).unwrap();
+                let in_a_node_ix = node_idx_to_ix.get(&idx0).unwrap();
+                let in_b_node_ix = node_idx_to_ix.get(&idx1).unwrap();
+                // change node
+                let lut_node = mod_g.graph.node_weight_mut(*lut_node_ix).unwrap();
+                if let GraphIRNodeType::Inst(inst) = &mut lut_node.node_type {
+                    inst.inputs = vec![*in_a_node_ix, *in_b_node_ix];
                 }
-                _ => {}
+                mod_g.add_edge(*in_a_node_ix, *lut_node_ix);
+                mod_g.add_edge(*in_b_node_ix, *lut_node_ix);
             }
         }
         ModGWithNodeIxMap {
