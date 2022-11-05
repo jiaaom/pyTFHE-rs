@@ -43,7 +43,7 @@ fn test_lut_asm_save_load() {
     // println!("Mod Graph: {:?}", mod_g2.graph);
     // save dot to file
     let input_map = mod_g2.generate_random_input();
-    let states = lut_sim(&mut mod_g2, input_map).unwrap();
+    let _states = lut_sim(&mut mod_g2, input_map).unwrap();
     // println!("states: {:?}", states);
 }
 
