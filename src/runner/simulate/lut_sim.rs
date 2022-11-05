@@ -1,7 +1,7 @@
 use crate::error::SimulationError;
+use crate::ir::graph_ir::GraphIRNodeType::Inst;
+use crate::ir::graph_ir::{GraphIRNodeType, Instance, ModuleGraph, NodeIx};
 use crate::runner::simulate::signal_state::SignalState;
-use crate::translate::graph_ir::GraphIRNodeType::Inst;
-use crate::translate::graph_ir::{GraphIRNodeType, Instance, ModuleGraph, NodeIx};
 use petgraph::visit::EdgeRef;
 use std::collections::{HashMap, HashSet};
 

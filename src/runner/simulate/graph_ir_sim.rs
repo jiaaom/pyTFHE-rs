@@ -1,4 +1,4 @@
-use crate::translate::graph_ir::{ModuleGraph, NodeIx};
+use crate::ir::graph_ir::{ModuleGraph, NodeIx};
 use num::BigInt;
 use std::collections::HashMap;
 

@@ -1,10 +1,10 @@
 use clap::Parser;
 use flate2::read::GzDecoder;
 use std::io::Read;
-use std::time::Instant;
-use tnfs::backends::aiger::aiger_data_structure::{AigerGraph, AigerGraphGen};
-use tnfs::runner::simulate::aig_sim::aig_simulate;
-use tnfs::runner::simulate::fuzzing::generate_random_input;
+use tnfs::backends::lut::lut_asm_gen::WithConvertToLUTAsm;
+use tnfs::ir::graph_ir::ModuleGraph;
+use tnfs::runner::simulate::fuzzing::RandomInputGen;
+use tnfs::runner::simulate::lut_sim::lut_sim;
 
 /// TNFS Simulator for Plaintext Simulation on TNFS Binary
 #[derive(Parser, Debug)]
@@ -29,13 +29,10 @@ fn main() {
         decompressed_bytes = asm_bytes;
     }
 
-    let aiger = AigerGraph::from_bin(decompressed_bytes);
-    println!("Simulating AIGER file {:?}", aiger.config);
-    let rand_inputs = generate_random_input(aiger.inputs.clone());
+    let mod_g_ix_map = ModuleGraph::from_lut_asm_bytes(&*decompressed_bytes);
+    let mut mod_g = mod_g_ix_map.mod_g;
+    let input_map = mod_g.generate_random_input();
+    let state = lut_sim(&mut mod_g, input_map).unwrap();
 
-    // start runner
-    let now = Instant::now();
-    let _out = aig_simulate(aiger, rand_inputs);
-    let elapsed = now.elapsed();
-    println!("Elapsed: {:.2?}", elapsed);
+    println!("State: {:?}", state);
 }

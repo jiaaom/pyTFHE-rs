@@ -1,6 +1,6 @@
 use crate::common::bimap::BiHashMap;
 use crate::frontends::firrtl::ir::Type::UInt;
-use crate::translate::graph_ir::{GraphIRNode, GraphIRNodeType, Instance, ModuleGraph, NodeIx};
+use crate::ir::graph_ir::{GraphIRNode, GraphIRNodeType, Instance, ModuleGraph, NodeIx};
 use std::collections::HashMap;
 use uuid::Uuid;
 

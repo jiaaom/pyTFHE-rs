@@ -1,8 +1,8 @@
 use crate::error::MapError;
 use crate::frontends::firrtl::ir::Type::UInt;
+use crate::ir::graph_ir::GraphIRNodeType::Inst;
+use crate::ir::graph_ir::{GraphIRNode, Instance, ModuleGraph};
 use crate::passes::wire_map::{get_gather_bits, get_scatter_bits};
-use crate::translate::graph_ir::GraphIRNodeType::Inst;
-use crate::translate::graph_ir::{GraphIRNode, Instance, ModuleGraph};
 use std::collections::HashMap;
 
 fn gate_to_lut_bits(gate: String) -> u8 {

@@ -1,9 +1,9 @@
 use crate::error::MapError;
 use crate::frontends::firrtl::ir::Type::UInt;
 use crate::frontends::firrtl::op::PrimOp;
+use crate::ir::graph_ir::GraphIRNodeType::{Inst, Op};
+use crate::ir::graph_ir::{GraphIRNode, ModuleGraph, NodeIx};
 use crate::passes::wire_map::{get_gather_bits, get_scatter_bits};
-use crate::translate::graph_ir::GraphIRNodeType::{Inst, Op};
-use crate::translate::graph_ir::{GraphIRNode, ModuleGraph, NodeIx};
 
 pub fn yosys_gate_to_op_node(
     mod_g: &mut ModuleGraph,

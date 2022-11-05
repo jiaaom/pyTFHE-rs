@@ -39,7 +39,7 @@ serde_json = "1.0"
 name = "tnfs"
 #
 ## "cdylib" is necessary to produce a shared library for Python to import from.
-crate-type = ["rlib", "cdylib"]
+crate-type = ["rlib"]
 
 [[bin]]
 name = "tnfs_sim"
