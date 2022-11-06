@@ -60,3 +60,36 @@ fn lut_map_test() {
     // write to file
     fs::write("test_files/Adder.lut.dot", dot).expect("Unable to write file");
 }
+
+#[test]
+fn bitstream_map_test() {
+    let mut parser = tree_sitter::Parser::new();
+    let source_code: String = fs::read_to_string("./test_fir/Adder.lo.fir").unwrap();
+    parser
+        .set_language(tree_sitter_firrtl::language())
+        .expect("Error loading firrtl language");
+    let tree = parser.parse(&source_code, None).unwrap();
+
+    let circuit = traverse(tree, source_code.as_bytes()).unwrap();
+    let g = translate_circuit(circuit);
+    for m in g {
+        match m {
+            Err(e) => println!("Error: {}", e),
+            _ => {
+                let mut m = m.unwrap();
+                let mod_name = m.module_name.clone();
+                infer_type(&mut m).unwrap();
+                remove_wires(&mut m);
+                connection_map(&mut m);
+                wire_map(&mut m).unwrap();
+                op_map(&mut m).unwrap();
+
+                let dot_str = format!("{}", Dot::with_config(&m.graph, &[Config::EdgeNoLabel]));
+                let dot_file_name = format!("{}.dot", mod_name);
+                let mut f = File::create(dot_file_name).unwrap();
+                f.write_all(dot_str.as_bytes())
+                    .expect("TODO: panic message");
+            }
+        }
+    }
+}
