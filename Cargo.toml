@@ -2,6 +2,7 @@
 name = "tnfs"
 version = "0.1.0"
 edition = "2021"
+build = "build.rs"
 
 authors = ["Entropy Xu <ceyu.xu@duke.edu>"]
 
@@ -21,9 +22,9 @@ features = [
 
 [dependencies]
 tree-sitter = "0.17"
+tree-sitter-firrtl = {git = "https://github.com/Entropy-xcy/tree-sitter-firrtl.git"}
 petgraph = "0.6.2"
 num = "0.4.0"
-tree-sitter-firrtl = {path = "tree-sitter-firrtl"}
 clap = {version="4.0.18", features=["derive"]}
 flate2 = "1.0.24"
 rand = "0.8.5"
