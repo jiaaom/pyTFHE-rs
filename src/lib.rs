@@ -1,7 +1,6 @@
 extern crate core;
 
 pub mod backends;
-mod build;
 pub mod common;
 pub mod error;
 pub mod frontends;

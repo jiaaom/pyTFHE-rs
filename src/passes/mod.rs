@@ -1,4 +1,4 @@
-pub mod bitstream;
+pub mod unary;
 pub mod clean;
 pub mod connection_map;
 pub mod gates_gen;
