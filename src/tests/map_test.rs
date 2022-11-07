@@ -10,6 +10,7 @@ use crate::passes::connection_map::{connection_map, remove_wires};
 use crate::passes::io_map::io_map;
 use crate::passes::op_map::op_map;
 use crate::passes::unary::stochastic_bitstream_map::stochastic_bitstream_map;
+use crate::passes::unary::to_unary::to_unary;
 use crate::passes::wire_map::wire_map;
 use petgraph::dot::{Config, Dot};
 use std::fs;
@@ -65,7 +66,7 @@ fn lut_map_test() {
 #[test]
 fn bitstream_map_test() {
     let mut parser = tree_sitter::Parser::new();
-    let source_code: String = fs::read_to_string("./test_files/ALU.lo.fir").unwrap();
+    let source_code: String = fs::read_to_string("./test_files/Mul.lo.fir").unwrap();
     parser
         .set_language(tree_sitter_firrtl::language())
         .expect("Error loading firrtl language");
@@ -81,7 +82,8 @@ fn bitstream_map_test() {
                 let mod_name = m.module_name.clone();
                 infer_type(&mut m).unwrap();
                 remove_wires(&mut m);
-                stochastic_bitstream_map(&mut m).unwrap();
+                to_unary(&mut m).unwrap();
+                // stochastic_bitstream_map(&mut m).unwrap();
 
                 let dot_str = format!("{}", Dot::with_config(&m.graph, &[Config::EdgeNoLabel]));
                 let dot_file_name = format!("{}.dot", mod_name);
