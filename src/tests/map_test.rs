@@ -63,6 +63,7 @@ fn lut_map_test() {
     fs::write("test_files/Adder.lut.dot", dot).expect("Unable to write file");
 }
 
+#[ignore]
 #[test]
 fn bitstream_map_test() {
     let mut parser = tree_sitter::Parser::new();
