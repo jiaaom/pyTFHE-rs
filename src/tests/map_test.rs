@@ -18,7 +18,7 @@ use std::io::Write;
 #[test]
 fn test_map() {
     let mut parser = tree_sitter::Parser::new();
-    let source_code: String = fs::read_to_string("./test_fir/Adder.lo.fir").unwrap();
+    let source_code: String = fs::read_to_string("./test_files/Adder.lo.fir").unwrap();
     parser
         .set_language(tree_sitter_firrtl::language())
         .expect("Error loading firrtl language");
