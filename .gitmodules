@@ -1,3 +1,0 @@
-[submodule "tree-sitter-firrtl"]
-	path = tree-sitter-firrtl
-	url = git@github.com:Entropy-xcy/tree-sitter-firrtl.git

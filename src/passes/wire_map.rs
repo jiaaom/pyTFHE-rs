@@ -1,6 +1,6 @@
 use crate::error::MapError;
 use crate::frontends::firrtl::op::PrimOp::*;
-use crate::translate::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn get_gather_bits(mod_g: &ModuleGraph, gather_node: NodeIx) -> Result<Vec<NodeIx>, MapError> {
     let gather_node = mod_g.node_weight(gather_node).unwrap();

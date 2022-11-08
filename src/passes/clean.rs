@@ -1,6 +1,6 @@
 use crate::error::MapError;
 use crate::frontends::firrtl::ir::Type::UInt;
-use crate::translate::graph_ir::{GraphIRNodeType, ModuleGraph};
+use crate::ir::graph_ir::{GraphIRNodeType, ModuleGraph};
 
 pub fn clean_wires(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
     // traverse all nodes

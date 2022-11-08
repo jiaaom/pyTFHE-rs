@@ -1,7 +1,7 @@
 use crate::frontends::firrtl::ir::Type::UInt;
 use crate::frontends::yosys::rtlil::Circuit;
-use crate::translate::graph_ir::GraphIRNodeType::{Gather, Input, Inst, Scatter};
-use crate::translate::graph_ir::{GraphIRNode, Instance, ModuleGraph, NodeIx};
+use crate::ir::graph_ir::GraphIRNodeType::{Gather, Input, Inst, Scatter};
+use crate::ir::graph_ir::{GraphIRNode, Instance, ModuleGraph, NodeIx};
 use std::collections::HashMap;
 
 pub trait FromYosysJson {
@@ -30,7 +30,7 @@ impl FromYosysJson for ModuleGraph {
                 let wire_node = GraphIRNode {
                     id: b_name,
                     tpe: UInt(1),
-                    node_type: crate::translate::graph_ir::GraphIRNodeType::Wire,
+                    node_type: crate::ir::graph_ir::GraphIRNodeType::Wire,
                 };
                 let wire_node_ix = mod_g.add_node(wire_node);
                 // add to net_namespace
@@ -140,7 +140,7 @@ impl FromYosysJson for ModuleGraph {
                 "output" => GraphIRNode {
                     id: port_name.clone(),
                     tpe: UInt(width as u64),
-                    node_type: crate::translate::graph_ir::GraphIRNodeType::Output,
+                    node_type: crate::ir::graph_ir::GraphIRNodeType::Output,
                 },
                 _ => panic!("Only input and output ports are supported"),
             };
@@ -155,9 +155,7 @@ impl FromYosysJson for ModuleGraph {
                     let scatter_node = GraphIRNode {
                         id: format!("{}_scatter", port_name),
                         tpe: UInt(1),
-                        node_type: crate::translate::graph_ir::GraphIRNodeType::Scatter(
-                            bits_node.clone(),
-                        ),
+                        node_type: crate::ir::graph_ir::GraphIRNodeType::Scatter(bits_node.clone()),
                     };
 
                     let scatter_node_ix = mod_g.add_node(scatter_node);
@@ -170,9 +168,7 @@ impl FromYosysJson for ModuleGraph {
                     let gather_node = GraphIRNode {
                         id: format!("{}_gather", port_name),
                         tpe: UInt(1),
-                        node_type: crate::translate::graph_ir::GraphIRNodeType::Gather(
-                            bits_node.clone(),
-                        ),
+                        node_type: crate::ir::graph_ir::GraphIRNodeType::Gather(bits_node.clone()),
                     };
                     let gather_node_ix = mod_g.add_node(gather_node);
                     bits_node.iter().for_each(|b| {

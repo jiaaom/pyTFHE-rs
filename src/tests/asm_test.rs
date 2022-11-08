@@ -2,11 +2,11 @@ use crate::backends::lut::lut_asm_gen::WithConvertToLUTAsm;
 use crate::backends::lut::lut_map::lut_map;
 use crate::common::compression::{read_compressed, write_compressed};
 use crate::frontends::yosys::yosys_json::FromYosysJson;
+use crate::ir::graph_ir::ModuleGraph;
 use crate::passes::clean::clean_wires;
 use crate::passes::io_map::io_map;
 use crate::runner::simulate::fuzzing::RandomInputGen;
 use crate::runner::simulate::lut_sim::lut_sim;
-use crate::translate::graph_ir::ModuleGraph;
 use std::fs;
 
 #[test]
@@ -24,7 +24,7 @@ fn test_lut_to_bytes() {
 
 #[test]
 fn test_lut_asm_save_load() {
-    let json_str = fs::read_to_string("test_files/Perceptron.v.json").expect("Unable to read file");
+    let json_str = fs::read_to_string("test_files/Adder.gates.json").expect("Unable to read file");
     let mut mod_g = ModuleGraph::from_yosys_json(json_str);
     lut_map(&mut mod_g).unwrap();
     io_map(&mut mod_g).unwrap();
@@ -35,15 +35,15 @@ fn test_lut_asm_save_load() {
 
     // println!("{:?}", mod_g.graph);
 
-    write_compressed("test_files/Perceptron.lut_asm".to_string(), asm_bytes).unwrap();
-    let loaded_asm_bytes = read_compressed("test_files/Perceptron.lut_asm".to_string()).unwrap();
+    write_compressed("test_files/Adder.lut_asm".to_string(), asm_bytes).unwrap();
+    let loaded_asm_bytes = read_compressed("test_files/Adder.lut_asm".to_string()).unwrap();
 
     let mod_g_ix_map = ModuleGraph::from_lut_asm_bytes(&*loaded_asm_bytes);
     let mut mod_g2 = mod_g_ix_map.mod_g;
     // println!("Mod Graph: {:?}", mod_g2.graph);
     // save dot to file
     let input_map = mod_g2.generate_random_input();
-    let states = lut_sim(&mut mod_g2, input_map).unwrap();
+    let _states = lut_sim(&mut mod_g2, input_map).unwrap();
     // println!("states: {:?}", states);
 }
 

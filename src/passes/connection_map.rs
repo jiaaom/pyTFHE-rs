@@ -1,5 +1,5 @@
 use crate::frontends::firrtl::ir::Type::UInt;
-use crate::translate::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::ir::graph_ir::{GraphIRNode, GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn remove_wires(mod_g: &mut ModuleGraph) {
     let to_rm_indices: Vec<NodeIx> = mod_g

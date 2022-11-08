@@ -7,7 +7,7 @@ use crate::frontends::firrtl::ir::Type;
 use crate::frontends::firrtl::op::PrimOp;
 use petgraph::graph::{EdgeIndex, NodeIndex};
 
-use crate::translate::check::WithCheckReferences;
+use crate::ir::check::WithCheckReferences;
 use petgraph::stable_graph::StableDiGraph;
 
 #[derive(Debug, Eq, PartialEq, Clone)]

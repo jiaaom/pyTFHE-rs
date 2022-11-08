@@ -5,7 +5,7 @@ use crate::backends::aiger::aiger_data_structure::{
 use crate::common::bimap::BiHashMap;
 use crate::error::MapError;
 use crate::frontends::firrtl::op::PrimOp::*;
-use crate::translate::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn aig_map(gir: &mut ModuleGraph) -> Result<AigerGraph, MapError> {
     let mut aig = AigerGraph::new();

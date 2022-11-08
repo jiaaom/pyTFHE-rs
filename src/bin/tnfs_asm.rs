@@ -1,10 +1,13 @@
-use clap::Parser;
-use flate2::write::GzEncoder;
-use flate2::Compression;
+use clap::{arg, Parser};
 use std::fs;
 
-use ::tnfs::backends::aiger::aiger_data_structure::{AigerGraph, AigerGraphGen};
-use std::io::Write;
+use tnfs::backends::lut::lut_asm_gen::WithConvertToLUTAsm;
+use tnfs::backends::lut::lut_map::lut_map;
+use tnfs::common::compression::write_compressed;
+use tnfs::frontends::yosys::yosys_json::FromYosysJson;
+use tnfs::ir::graph_ir::ModuleGraph;
+use tnfs::passes::clean::clean_wires;
+use tnfs::passes::io_map::io_map;
 
 /// TNFS Assembler that turns an Aiger file into a TNFS binary
 #[derive(Parser, Debug)]
@@ -28,20 +31,13 @@ struct Args {
 fn main() {
     let args = Args::parse();
 
-    let aig_str = fs::read_to_string(args.input.clone())
-        .unwrap_or_else(|_| panic!("Unable to read input file {}", args.input));
-    let aiger = AigerGraph::from_aiger(aig_str);
-    let bin = aiger.to_bin();
+    let json_str = fs::read_to_string(args.input).expect("Unable to read file");
+    let mut mod_g = ModuleGraph::from_yosys_json(json_str);
 
-    if args.compress {
-        let mut e = GzEncoder::new(Vec::new(), Compression::default());
-        let bin_raw: &[u8] = &bin;
-        e.write_all(bin_raw).unwrap();
-        let compressed = e.finish().unwrap();
-        fs::write(args.output.clone(), compressed)
-            .unwrap_or_else(|_| panic!("Unable to create file {}.zlib", args.output));
-    } else {
-        fs::write(args.output.clone(), bin)
-            .unwrap_or_else(|_| panic!("Unable to create file {}", args.output));
-    }
+    lut_map(&mut mod_g).unwrap();
+    io_map(&mut mod_g).unwrap();
+    clean_wires(&mut mod_g).unwrap();
+
+    let asm_bytes = mod_g.to_lut_asm_bytes();
+    write_compressed(args.output, asm_bytes).unwrap();
 }

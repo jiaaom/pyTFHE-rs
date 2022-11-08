@@ -2,7 +2,7 @@ use crate::error::ProcessError;
 use crate::frontends::firrtl::ir::Type;
 use crate::frontends::firrtl::ir::Type::Unknown;
 
-use crate::translate::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
+use crate::ir::graph_ir::{GraphIRNodeType, ModuleGraph, NodeIx};
 
 pub fn infer_type(mod_g: &mut ModuleGraph) -> Result<(), ProcessError> {
     // iterate through nodes

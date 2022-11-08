@@ -4,10 +4,10 @@ pub mod backends;
 pub mod common;
 pub mod error;
 pub mod frontends;
+pub mod ir;
 pub mod passes;
 pub mod runner;
 mod tests;
-pub mod translate;
 
 use pyo3::prelude::*;
 

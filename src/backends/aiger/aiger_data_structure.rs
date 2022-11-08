@@ -1,5 +1,5 @@
 use crate::common::bimap::BiHashMap;
-use crate::translate::graph_ir::{EdgeIx, NodeIx, NodeIxDatatype};
+use crate::ir::graph_ir::{EdgeIx, NodeIx, NodeIxDatatype};
 use petgraph::dot::{Config, Dot};
 use petgraph::stable_graph::StableDiGraph;
 use pyo3::prelude::*;
