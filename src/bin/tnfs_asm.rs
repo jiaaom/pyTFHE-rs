@@ -21,9 +21,6 @@ struct Args {
     #[arg(short, long)]
     yosys: bool,
 
-    #[arg(short, long)]
-    compress: bool,
-
     /// Input AIGER file
     input: String,
 }
