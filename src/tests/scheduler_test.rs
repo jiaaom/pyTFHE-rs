@@ -15,7 +15,8 @@ use std::io::Read;
 
 #[test]
 fn test_lut_scheduler() {
-    let json_str = fs::read_to_string("test_files/Adder.gates.json").expect("Unable to read file");
+    let json_str =
+        fs::read_to_string("test_files/StringCap.gates.json").expect("Unable to read file");
     let mut mod_g = ModuleGraph::from_yosys_json(json_str);
     lut_map(&mut mod_g).unwrap();
     io_map(&mut mod_g).unwrap();
@@ -25,14 +26,13 @@ fn test_lut_scheduler() {
     for nid in mod_g.graph.node_indices() {
         dummy_node_id_map.insert(nid, nid.index());
     }
-    println!("{:?}", dummy_node_id_map);
     let schedule = lut_greedy_scheduler(&mut mod_g, dummy_node_id_map);
     println!("Schedule: {:?}", schedule);
 }
 
 #[test]
 fn test_python_lut_scheduler() {
-    let loaded_asm_bytes = read_compressed("test_files/Adder.lut_asm".to_string()).unwrap();
+    let loaded_asm_bytes = read_compressed("test_files/StringCap.tasm".to_string()).unwrap();
 
     // let mut mod_g_ix_map = ModuleGraph::from_lut_asm_bytes(&*loaded_asm_bytes);
     // let mut mod_g_with_map = mod_g_ix_map.mod_g;
