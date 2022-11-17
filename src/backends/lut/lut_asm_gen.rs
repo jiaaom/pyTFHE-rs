@@ -115,7 +115,12 @@ impl WithConvertToLUTAsm for ModuleGraph {
                 GraphIRNodeType::Output => {
                     let predecessors = self.graph.neighbors_directed(n, petgraph::Incoming);
                     let unique_predecessor = predecessors.clone().next().unwrap();
-                    let pred_nid = node_ix_to_idx.get(&unique_predecessor).unwrap();
+                    let pred_nid = node_ix_to_idx.get(&unique_predecessor).unwrap_or_else(|| {
+                        panic!(
+                            "Output node {} has no predecessor",
+                            self.graph.node_weight(n).unwrap().id
+                        )
+                    });
                     let idx = node_ix_to_idx.get(&n).unwrap();
                     lut_asm.insert(*idx, LUTInstruction::Output(*pred_nid));
                 }

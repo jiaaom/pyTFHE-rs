@@ -24,8 +24,7 @@ fn test_lut_to_bytes() {
 
 #[test]
 fn test_lut_asm_save_load() {
-    let json_str =
-        fs::read_to_string("test_files/StringCap.gates.json").expect("Unable to read file");
+    let json_str = fs::read_to_string("test_files/Sum3D.gates.json").expect("Unable to read file");
     let mut mod_g = ModuleGraph::from_yosys_json(json_str);
     lut_map(&mut mod_g).unwrap();
     io_map(&mut mod_g).unwrap();
@@ -36,8 +35,8 @@ fn test_lut_asm_save_load() {
 
     // println!("{:?}", mod_g.graph);
 
-    write_compressed("test_files/StringCap.tasm".to_string(), asm_bytes).unwrap();
-    let loaded_asm_bytes = read_compressed("test_files/StringCap.tasm".to_string()).unwrap();
+    write_compressed("test_files/Sum3D.tasm".to_string(), asm_bytes).unwrap();
+    let loaded_asm_bytes = read_compressed("test_files/Sum3D.tasm".to_string()).unwrap();
 
     let mod_g_ix_map = ModuleGraph::from_lut_asm_bytes(&*loaded_asm_bytes);
     let mut mod_g2 = mod_g_ix_map.mod_g;
