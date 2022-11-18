@@ -3,7 +3,7 @@ use crate::backends::lut::lut_map::lut_map;
 use crate::common::compression::{read_compressed, write_compressed};
 use crate::frontends::yosys::yosys_json::FromYosysJson;
 use crate::ir::graph_ir::ModuleGraph;
-use crate::passes::clean::clean_wires;
+use crate::passes::clean::{clean_io, clean_wires};
 use crate::passes::io_map::io_map;
 use crate::runner::simulate::fuzzing::RandomInputGen;
 use crate::runner::simulate::lut_sim::lut_sim;
@@ -24,11 +24,40 @@ fn test_lut_to_bytes() {
 
 #[test]
 fn test_lut_asm_save_load() {
+    fn verify_node_predecessors(mod_g: &mut ModuleGraph, node_name: String) {
+        // filter nodes
+        let nodes = mod_g
+            .graph
+            .node_indices()
+            .filter(|n| mod_g.node_weight(*n).unwrap().id == node_name)
+            .collect::<Vec<_>>();
+
+        // get predecessors of nodes
+        for n in nodes {
+            let predecessors = mod_g
+                .graph
+                .neighbors_directed(n, petgraph::Direction::Incoming)
+                .collect::<Vec<_>>();
+            let node_weight = mod_g.node_weight(n).unwrap();
+            println!(
+                "Predecessors of {}({:?}): {:?}",
+                mod_g.node_weight(n).unwrap().id,
+                node_weight,
+                predecessors
+            );
+        }
+        println!("");
+    }
     let json_str = fs::read_to_string("test_files/Sum3D.gates.json").expect("Unable to read file");
     let mut mod_g = ModuleGraph::from_yosys_json(json_str);
+    verify_node_predecessors(&mut mod_g, "io_sumOut[31]".to_string());
     lut_map(&mut mod_g).unwrap();
+    verify_node_predecessors(&mut mod_g, "io_sumOut[31]".to_string());
     io_map(&mut mod_g).unwrap();
+    verify_node_predecessors(&mut mod_g, "io_sumOut[31]".to_string());
     clean_wires(&mut mod_g).unwrap();
+    // clean_io(&mut mod_g).unwrap();
+    verify_node_predecessors(&mut mod_g, "io_sumOut[31]".to_string());
 
     let _input_map = mod_g.generate_random_input();
     let asm_bytes = mod_g.to_lut_asm_bytes();

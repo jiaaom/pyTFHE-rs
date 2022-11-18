@@ -55,10 +55,15 @@ pub fn io_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
         for (i, bit) in output_bits.iter().enumerate() {
             let bit_name = format!("{}[{}]", i_name, i);
             let one_bit_i = mod_g.add_node(GraphIRNode {
-                id: bit_name,
+                id: bit_name.clone(),
                 node_type: GraphIRNodeType::Output,
                 tpe: UInt(1),
             });
+            // if (bit_name == "io_sumOut[31]") {
+            //     println!("here");
+            //     println!("bit: {:?}", bit);
+            //     println!("one_bit_i: {:?}", one_bit_i);
+            // }
             mod_g.add_edge(*bit, one_bit_i);
         }
         mod_g.remove_node(i);

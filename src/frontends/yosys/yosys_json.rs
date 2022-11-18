@@ -2,6 +2,7 @@ use crate::frontends::firrtl::ir::Type::UInt;
 use crate::frontends::yosys::rtlil::Circuit;
 use crate::ir::graph_ir::GraphIRNodeType::{Gather, Input, Inst, Scatter};
 use crate::ir::graph_ir::{GraphIRNode, Instance, ModuleGraph, NodeIx};
+use num::BigInt;
 use std::collections::HashMap;
 
 pub trait FromYosysJson {
@@ -26,6 +27,17 @@ impl FromYosysJson for ModuleGraph {
             let name = n.0.clone();
             let bits = n.1.bits.clone();
             for (i, b) in bits.iter().enumerate() {
+                if (*b == 0) {
+                    continue;
+                }
+                //     let zero_in_node = GraphIRNode {
+                //         id: "zero_in".to_string(),
+                //         tpe: UInt(1),
+                //         node_type: crate::ir::graph_ir::GraphIRNodeType::Input,
+                //     };
+                //     let zero_in_node_ix = mod_g.graph.add_node(zero_in_node);
+                //     net_namespace.insert(i, zero_in_node_ix);
+                // }
                 let b_name = format!("{}[{}]", name.clone(), i);
                 let wire_node = GraphIRNode {
                     id: b_name,
@@ -147,15 +159,21 @@ impl FromYosysJson for ModuleGraph {
             let bits_node: Vec<_> = port
                 .bits
                 .iter()
-                .map(|b| *net_namespace.get(b).unwrap())
+                .map(|b| net_namespace.get(b))
+                .filter(|b| b.is_some())
+                .map(|b| *b.unwrap())
                 .collect();
+            // if (port_name == "io_sumOut") {
+            //     println!("bits: {:?}", port.bits);
+            //     println!("bits_node: {:?}", bits_node);
+            // }
             let port_node_ix = mod_g.add_node(port_node_ir);
             match port.direction.as_str() {
                 "input" => {
                     let scatter_node = GraphIRNode {
                         id: format!("{}_scatter", port_name),
                         tpe: UInt(1),
-                        node_type: crate::ir::graph_ir::GraphIRNodeType::Scatter(bits_node.clone()),
+                        node_type: Scatter(bits_node.clone()),
                     };
 
                     let scatter_node_ix = mod_g.add_node(scatter_node);
@@ -168,7 +186,7 @@ impl FromYosysJson for ModuleGraph {
                     let gather_node = GraphIRNode {
                         id: format!("{}_gather", port_name),
                         tpe: UInt(1),
-                        node_type: crate::ir::graph_ir::GraphIRNodeType::Gather(bits_node.clone()),
+                        node_type: Gather(bits_node.clone()),
                     };
                     let gather_node_ix = mod_g.add_node(gather_node);
                     bits_node.iter().for_each(|b| {
