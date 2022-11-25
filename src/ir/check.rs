@@ -91,8 +91,9 @@ pub fn check_reference_ok(mod_g: &ModuleGraph) -> Result<(), CheckError> {
         for r in ref_predecessors.clone() {
             if !graph_predecessors.contains(&r) {
                 return Err(CheckError::new(format!(
-                    "Node {} has reference to non-existent predecessor {}. reference: {:?}, graph: {:?}",
+                    "Node {}({:?}) has reference to non-existent predecessor {}. reference: {:?}, graph: {:?}",
                     n.index(),
+					node.node_type,
                     r.index(),
                     ref_predecessors,
                     graph_predecessors
@@ -108,8 +109,9 @@ pub fn check_reference_ok(mod_g: &ModuleGraph) -> Result<(), CheckError> {
         for r in ref_successors.clone() {
             if !graph_successors.contains(&r) {
                 return Err(CheckError::new(format!(
-                    "Node {} has reference to non-existent successor {}. reference: {:?}, graph: {:?}",
+                    "Node {}({:?}) has reference to non-existent successor {}. reference: {:?}, graph: {:?}",
                     n.index(),
+					node.node_type,
                     r.index(),
                     ref_successors,
                     graph_successors

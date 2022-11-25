@@ -12,12 +12,15 @@ pub fn io_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
 
     for i in input_nodes {
         let node = mod_g.node_weight(i).unwrap().clone();
+		if node.id == "zero_in" {
+			continue
+		}
         // input successor
         let inuput_scatter = mod_g
             .graph
             .neighbors_directed(i, petgraph::Outgoing)
             .next()
-            .unwrap();
+            .unwrap_or_else(|| panic!("Input node {} has no successor", node.id));
         let input_bits = get_scatter_bits(mod_g, inuput_scatter)?;
 
         let i_name = node.id.clone();

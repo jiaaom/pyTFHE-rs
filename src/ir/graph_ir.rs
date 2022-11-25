@@ -186,7 +186,12 @@ impl ModuleGraph {
                     op.update_reference(old_ref, new_ref);
                 }
                 GraphIRNodeType::Scatter(_bits) => {
-                    todo!()
+					// update scatter 
+					for bit in _bits.iter_mut() {
+						if *bit == old_ref {
+							*bit = new_ref;
+						}
+					}
                 }
                 GraphIRNodeType::Gather(_bits) => {
                     todo!()

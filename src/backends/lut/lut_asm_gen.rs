@@ -124,8 +124,8 @@ impl WithConvertToLUTAsm for ModuleGraph {
                 GraphIRNodeType::Inst(inst) => {
                     let in_a_nid = inst.inputs[0];
                     let in_b_nid = inst.inputs[1];
-                    let in_a_idx = node_ix_to_idx.get(&in_a_nid).unwrap();
-                    let in_b_idx = node_ix_to_idx.get(&in_b_nid).unwrap();
+                    let in_a_idx = node_ix_to_idx.get(&in_a_nid).unwrap_or_else(|| panic!("inst_id: {}, node_id: {}", inst.instance_name, node.id));
+                    let in_b_idx = node_ix_to_idx.get(&in_b_nid).unwrap_or_else(|| panic!("inst_id: {}", inst.instance_name));
                     let lut: u32 = inst.parameters.get("lut").unwrap().parse().unwrap();
                     let idx = node_ix_to_idx.get(&n).unwrap();
                     lut_asm.insert(*idx, LUTInstruction::LUT(*in_a_idx, *in_b_idx, lut));

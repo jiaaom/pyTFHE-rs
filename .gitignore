@@ -4,3 +4,7 @@ Cargo.lock
 .idea/
 tree-sitter-firrtl
 test_files/
+.tnfs_already_setup
+t.out
+*.tasm
+.DS_Store

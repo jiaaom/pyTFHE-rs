@@ -1,5 +1,5 @@
 use crate::backends::lut::lut_asm_gen::WithConvertToLUTAsm;
-use crate::backends::lut::lut_map::lut_map;
+use crate::backends::lut::lut_map::{lut_map, dff_map};
 use crate::common::compression::{read_compressed, write_compressed};
 use crate::frontends::yosys::yosys_json::FromYosysJson;
 use crate::ir::graph_ir::ModuleGraph;
@@ -8,16 +8,20 @@ use crate::passes::io_map::io_map;
 use crate::runner::simulate::fuzzing::RandomInputGen;
 use crate::runner::simulate::lut_sim::lut_sim;
 use std::fs;
+use crate::ir::check::check_reference_ok;
 
 #[test]
 fn test_lut_to_bytes() {
-    let json_str = fs::read_to_string("test_files/Adder.gates.json").expect("Unable to read file");
+    let json_str = fs::read_to_string("test_files/Counter.gates.json").expect("Unable to read file");
     let mut mod_g = ModuleGraph::from_yosys_json(json_str);
+	dff_map(&mut mod_g).unwrap();
     lut_map(&mut mod_g).unwrap();
     io_map(&mut mod_g).unwrap();
-    clean_wires(&mut mod_g).unwrap();
+	clean_wires(&mut mod_g).unwrap();
+	check_reference_ok(&mod_g).unwrap();
+	let dot_str = mod_g.to_dot();
+	fs::write("test_files/Counter.gates.dot", dot_str).unwrap();
 
-    let _input_map = mod_g.generate_random_input();
     let asm_bytes = mod_g.to_lut_asm_bytes();
     println!("Bytes: {:?}", asm_bytes);
 }

@@ -1,9 +1,95 @@
 use crate::error::MapError;
 use crate::frontends::firrtl::ir::Type::UInt;
-use crate::ir::graph_ir::GraphIRNodeType::Inst;
+use crate::ir::graph_ir::GraphIRNodeType::{Inst, Output, Input, Scatter, Gather};
 use crate::ir::graph_ir::{GraphIRNode, Instance, ModuleGraph};
 use crate::passes::wire_map::{get_gather_bits, get_scatter_bits};
 use std::collections::HashMap;
+
+pub fn dff_map(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
+    let dff_nodes: Vec<_> = mod_g
+        .graph
+        .node_indices()
+        .filter(|n| {
+            let node = mod_g.node_weight(*n).unwrap();
+            matches!(node.node_type, Inst(_))
+        })
+		.filter(|n| {
+			let node = mod_g.node_weight(*n).unwrap();
+			let inst = match &node.node_type {
+				Inst(inst) => inst,
+				_ => unreachable!(),
+			};
+			// let a = inst.instance_name.starts_with("$");
+			// let b = inst.instance_name.contains("DFF");
+			// a and b
+			inst.instance_name == "$_DFF_P_"
+		})
+        .collect();
+	
+	for n in dff_nodes.clone() {
+		let node = mod_g.node_weight(n).unwrap();
+		let inst = match &node.node_type {
+			Inst(inst) => inst,
+			_ => unreachable!(),
+		};
+
+		// let d_node = predecessors[1];
+		let d_node = inst.inputs[1];
+		let q_node = inst.outputs[0];
+
+		let output_node = GraphIRNode{
+			node_type: Output,
+			id: node.id.clone() + "_out_ff",
+			tpe: UInt(1),
+		};
+
+		let input_node = GraphIRNode{
+			node_type: Input,
+			id: node.id.clone() + "_in_ff",
+			tpe: UInt(1),
+		};
+
+		// let input_scatter_node = GraphIRNode{
+			// node_type: Scatter(vec![q_node]),
+			// id: node.id.clone() + "_in_scatter",
+			// tpe: UInt(1),
+		// };
+//
+		// let output_gather_node = GraphIRNode{
+			// node_type: Gather(vec![d_node]),
+			// id: node.id.clone() + "_out_gather",
+			// tpe: UInt(1),
+		// };
+
+		let output_nid = mod_g.add_node(output_node);
+		let input_nid = mod_g.add_node(input_node);
+		// let scatter_nid = mod_g.add_node(input_scatter_node);
+		// let gather_nid = mod_g.add_node(output_gather_node);
+
+		// for n's predecessor
+		// let predecessors = mod_g.graph.neighbors_directed(n, petgraph::Direction::Incoming).collect::<Vec<_>>();
+		// let successors = mod_g.graph.neighbors_directed(n, petgraph::Direction::Outgoing).collect::<Vec<_>>();
+		// for p in predecessors {
+			// mod_g.update_references(p, n, gather_nid);
+		// }
+		// for s in successors {
+			// mod_g.update_references(s, n, scatter_nid);
+		// }
+
+		mod_g.remove_node(n);
+		// mod_g.add_edge(d_node, gather_nid);
+		// mod_g.add_edge(gather_nid, output_nid);
+//
+		// mod_g.add_edge(input_nid, scatter_nid);
+		// mod_g.add_edge(scatter_nid, q_node);
+		mod_g.add_edge(d_node, output_nid);
+		mod_g.add_edge(input_nid, q_node);
+	}
+
+	println!("{} dff nodes", dff_nodes.len());
+
+	Ok(())
+}
 
 fn gate_to_lut_bits(gate: String) -> u8 {
     match gate.as_str() {

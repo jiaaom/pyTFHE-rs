@@ -2,10 +2,11 @@ use clap::{arg, Parser};
 use std::fs;
 
 use tnfs::backends::lut::lut_asm_gen::WithConvertToLUTAsm;
-use tnfs::backends::lut::lut_map::lut_map;
+use tnfs::backends::lut::lut_map::{lut_map, dff_map};
 use tnfs::common::compression::write_compressed;
 use tnfs::frontends::yosys::yosys_json::FromYosysJson;
 use tnfs::ir::graph_ir::ModuleGraph;
+use tnfs::ir::check::check_reference_ok;
 use tnfs::passes::clean::clean_wires;
 use tnfs::passes::io_map::io_map;
 
@@ -31,6 +32,7 @@ fn main() {
     let json_str = fs::read_to_string(args.input).expect("Unable to read file");
     let mut mod_g = ModuleGraph::from_yosys_json(json_str);
 
+	dff_map(&mut mod_g).unwrap();
     lut_map(&mut mod_g).unwrap();
     io_map(&mut mod_g).unwrap();
     clean_wires(&mut mod_g).unwrap();
