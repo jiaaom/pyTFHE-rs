@@ -104,15 +104,20 @@ impl WithConvertToLUTAsm for ModuleGraph {
 
         // iterate through all nodes
         let mut lut_asm: HashMap<usize, LUTInstruction> = HashMap::new();
+        let mut num_inputs = 0;
+        let mut num_outputs = 0;
+        let mut num_gates = 0;
         lut_asm.insert(0, LUTInstruction::Header);
         for n in self.graph.node_indices() {
             let node = self.graph.node_weight(n).unwrap();
             match &node.node_type {
                 GraphIRNodeType::Input => {
+                    num_inputs += 1;
                     let idx = node_ix_to_idx.get(&n).unwrap();
                     lut_asm.insert(*idx, LUTInstruction::Input);
                 }
                 GraphIRNodeType::Output => {
+                    num_outputs += 1;
                     let predecessors = self.graph.neighbors_directed(n, petgraph::Incoming);
                     let unique_predecessor = predecessors.clone().next().unwrap();
                     let pred_nid = node_ix_to_idx
@@ -122,6 +127,7 @@ impl WithConvertToLUTAsm for ModuleGraph {
                     lut_asm.insert(*idx, LUTInstruction::Output(*pred_nid));
                 }
                 GraphIRNodeType::Inst(inst) => {
+                    num_gates += 1;
                     let in_a_nid = inst.inputs[0];
                     let in_b_nid = inst.inputs[1];
                     let in_a_idx = node_ix_to_idx.get(&in_a_nid).unwrap_or_else(|| panic!("inst_id: {}, node_id: {}", inst.instance_name, node.id));
@@ -138,6 +144,11 @@ impl WithConvertToLUTAsm for ModuleGraph {
         for i in 0..lut_asm.len() {
             lut_vec.push(*lut_asm.get(&i).unwrap());
         }
+
+        println!(
+            "num_inputs: {}, num_outputs: {}, num_gates: {}",
+            num_inputs, num_outputs, num_gates
+        );
         lut_vec
     }
 

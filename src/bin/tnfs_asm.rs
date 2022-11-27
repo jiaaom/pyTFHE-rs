@@ -6,7 +6,6 @@ use tnfs::backends::lut::lut_map::{lut_map, dff_map};
 use tnfs::common::compression::write_compressed;
 use tnfs::frontends::yosys::yosys_json::FromYosysJson;
 use tnfs::ir::graph_ir::ModuleGraph;
-use tnfs::ir::check::check_reference_ok;
 use tnfs::passes::clean::clean_wires;
 use tnfs::passes::io_map::io_map;
 
@@ -21,6 +20,11 @@ struct Args {
     /// Enable Yosys Latch Format Fix
     #[arg(short, long)]
     yosys: bool,
+
+
+    /// Print Assembly Statistics 
+    #[arg(short, long, default_value = "false")]
+    verbose: bool,
 
     /// Input AIGER file
     input: String,
