@@ -13,6 +13,7 @@ impl FromYosysJson for ModuleGraph {
     fn from_yosys_json(json_str: String) -> ModuleGraph {
         let json_str = json_str.replace("\"0\"", "0");
         let json_str = json_str.replace("\"x\"", "0");
+        let json_str = json_str.replace("\"1\"", "1");
         let c: Circuit = serde_json::from_str(&json_str).unwrap();
         let module_names = c.modules.keys().collect::<Vec<_>>();
         assert_eq!(module_names.len(), 1);
@@ -50,13 +51,13 @@ impl FromYosysJson for ModuleGraph {
             }
         }
 
-		let zero_in_node = GraphIRNode {
-				id: "zero_in".to_string(),
-				tpe: UInt(1),
-				node_type: crate::ir::graph_ir::GraphIRNodeType::Input,
-		};
-		let zero_in_node_ix = mod_g.graph.add_node(zero_in_node);
-		net_namespace.insert(0, zero_in_node_ix);
+        let zero_in_node = GraphIRNode {
+            id: "zero_in".to_string(),
+            tpe: UInt(1),
+            node_type: crate::ir::graph_ir::GraphIRNodeType::Input,
+        };
+        let zero_in_node_ix = mod_g.graph.add_node(zero_in_node);
+        net_namespace.insert(0, zero_in_node_ix);
 
         // 2. Add all lut2 cells to the graph with wires as inputs and outputs
         // iterate over all cells
@@ -88,9 +89,11 @@ impl FromYosysJson for ModuleGraph {
                     let inputs = cell.connections.get(p).unwrap().clone();
                     let input_nodes = inputs
                         .iter()
-                        .map(|i| *net_namespace.get(i).unwrap_or_else(|| {
-							panic!("Could not find input {} for cell {}", i, cell_name)
-						}))
+                        .map(|i| {
+                            *net_namespace.get(i).unwrap_or_else(|| {
+                                panic!("Could not find input {} for cell {}", i, cell_name)
+                            })
+                        })
                         .collect::<Vec<_>>();
                     let gather_width = input_nodes.len();
                     let gather_node = GraphIRNode {
@@ -110,9 +113,13 @@ impl FromYosysJson for ModuleGraph {
                 .iter()
                 .enumerate()
                 .map(|(_, p)| {
-                    let outputs = cell.connections.get(p).unwrap_or_else(|| {
-						panic!("No output port found for cell {}", cell_name);
-					}).clone();
+                    let outputs = cell
+                        .connections
+                        .get(p)
+                        .unwrap_or_else(|| {
+                            panic!("No output port found for cell {}", cell_name);
+                        })
+                        .clone();
                     let output_nodes = outputs
                         .iter()
                         .map(|i| *net_namespace.get(i).unwrap())
