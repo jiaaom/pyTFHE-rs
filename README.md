@@ -1,18 +1,20 @@
-# TNFS
+# PyTFHE Rust Support Library
+
+This is the support library (Graph, IR, Scheduler) optimized for performance in Rust. 
 
 ## Install Python Binding for TNFS
 Prepare Environment
 ```bash
 sudo apt install patchelf
-conda create -n tnfs python=3.9.13
-conda activate tnfs
+conda create -n pytfhe python=3.9.13
+conda activate pytfhe
 pip install maturin
 ```
 
 Build and Install
+clone this repo
 ```bash
-git clone git@github.com:Entropy-xcy/tnfs.git
-cd tnfs
+cd pyTFHE-rs
 git submodule update --init --recursive
 cd tree-sitter-firrtl
 # under tree-sitter-firrtl directory
