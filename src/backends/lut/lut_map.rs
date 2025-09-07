@@ -1,6 +1,6 @@
 use crate::error::MapError;
 use crate::frontends::firrtl::ir::Type::UInt;
-use crate::ir::graph_ir::GraphIRNodeType::{Inst, Output, Input, Scatter, Gather};
+use crate::ir::graph_ir::GraphIRNodeType::{Inst, Output, Input};
 use crate::ir::graph_ir::{GraphIRNode, Instance, ModuleGraph};
 use crate::passes::wire_map::{get_gather_bits, get_scatter_bits};
 use std::collections::HashMap;

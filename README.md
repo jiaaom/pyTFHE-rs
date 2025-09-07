@@ -2,11 +2,11 @@
 
 This is the support library (Graph, IR, Scheduler) optimized for performance in Rust. 
 
-## Install Python Binding for TNFS
+## Install Python Binding
 Prepare Environment
 ```bash
-sudo apt install patchelf
-conda create -n pytfhe python=3.9.13
+sudo apt install patchelf # or sudo dnf install patchelf
+conda create -n pytfhe python=3.9.13 # 3.12 is also supported
 conda activate pytfhe
 pip install maturin
 ```
@@ -15,14 +15,13 @@ Build and Install
 clone this repo
 ```bash
 cd pyTFHE-rs
-git submodule update --init --recursive
-cd tree-sitter-firrtl
-# under tree-sitter-firrtl directory
-npm install
 
 cd ..
 # under tnfs directory
 cargo build --release
+
+# Install maturin
+uv tool install maturin
 
 # Install binding, make sure conda env is activated
 maturin develop

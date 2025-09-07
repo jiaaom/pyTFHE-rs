@@ -53,13 +53,13 @@ pub fn clean_io(mod_g: &mut ModuleGraph) -> Result<(), MapError> {
                 let node_name = node.id.clone();
                 let predecessors = mod_g.graph.neighbors_directed(n, petgraph::Incoming);
                 let count = predecessors.clone().count();
-                if (node_name == "io_sumOut[31]") {
+                if node_name == "io_sumOut[31]" {
                     println!("Found io_sumOut[31]");
                     println!("Count: {}", count);
                 }
-                if (count == 0) {
+                if count == 0 {
                     mod_g.remove_node(n);
-                } else if (count > 1) {
+                } else if count > 1 {
                     return Err(MapError::new(
                         "Output has more than one predecessor".to_string(),
                         node.id, /* std::string::String */

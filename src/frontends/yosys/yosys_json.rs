@@ -2,7 +2,6 @@ use crate::frontends::firrtl::ir::Type::UInt;
 use crate::frontends::yosys::rtlil::Circuit;
 use crate::ir::graph_ir::GraphIRNodeType::{Gather, Input, Inst, Scatter};
 use crate::ir::graph_ir::{GraphIRNode, Instance, ModuleGraph, NodeIx};
-use num::BigInt;
 use std::collections::HashMap;
 
 pub trait FromYosysJson {
@@ -28,7 +27,7 @@ impl FromYosysJson for ModuleGraph {
             let name = n.0.clone();
             let bits = n.1.bits.clone();
             for (i, b) in bits.iter().enumerate() {
-                if (*b == 0) {
+                if *b == 0 {
                     continue;
                 }
                 //     let zero_in_node = GraphIRNode {

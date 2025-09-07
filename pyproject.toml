@@ -3,7 +3,8 @@ requires = ["maturin>=0.13,<0.14"]
 build-backend = "maturin"
 
 [project]
-name = "tnfs"
+name = "pytfhe-rs"
+version = "1.0.1"
 requires-python = ">=3.9"
 classifiers = [
     "Programming Language :: Rust",

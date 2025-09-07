@@ -1,10 +1,10 @@
 [package]
-name = "tnfs"
+name = "pytfhe-rs"
 version = "0.1.0"
 edition = "2021"
 build = "build.rs"
 
-authors = ["Entropy Xu <ceyu.xu@duke.edu>"]
+authors = ["Entropy Xu <ceyu.xu@duke.edu>", "Jiaao Ma <jiaao.ma@duke.edu>"]
 
 [profile.dev]
 opt-level = 3
